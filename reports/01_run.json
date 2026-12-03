@@ -1,0 +1,87 @@
+{
+ "gpu": {
+  "gpu": "Tesla T4",
+  "capability": "7.5",
+  "memory_gib": 14.56
+ },
+ "model": "Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4",
+ "dtype": "float16",
+ "dry_run": false,
+ "kernel_lines": [
+  "Using MarlinLinearKernel for mixed-precision linear",
+  "Using MarlinLinearKernel for AutoGPTQLinearMethod"
+ ],
+ "kv": {
+  "kv_tokens": 101376,
+  "max_len": 4096,
+  "concurrency": 24.75
+ },
+ "quantization_forced": null,
+ "offload_gib": null,
+ "startup_seconds": 0.0,
+ "workers": 48,
+ "prompt_id": "eba9b5dd52",
+ "counts": {
+  "segments": 108635,
+  "ran": 101041,
+  "failed": 0,
+  "cached_total": 102497
+ },
+ "full_run_minutes": 570.3,
+ "pilot": {
+  "calls": 728,
+  "seconds": 223.2,
+  "requests_per_second": 3.26,
+  "output_tokens_per_second": 218.9,
+  "output_tokens": {
+   "mean": 51.9,
+   "max": 198
+  },
+  "truncated_outputs": 0,
+  "gpu_memory_used_mib": "12071, 15360"
+ },
+ "status": {
+  "status": {
+   "json": 101768,
+   "objects": 1
+  },
+  "user_channel_fallback": {
+   "none": 3463,
+   "retry": 1
+  },
+  "tokens": {
+   "completion": 9286720,
+   "prompt": 32909168,
+   "n": 101769
+  }
+ },
+ "capacity_rule": {
+  "max_clean_total_cal": 169,
+  "C": 200,
+  "floor": 150,
+  "step": 50
+ },
+ "extractor": "qwen25-7b-gptq-v1",
+ "write_loss": {
+  "cal/R1": 1.0,
+  "cal/R2": 1.0,
+  "cal/R3": 1.0,
+  "cal/R4": 1.0,
+  "cal/U1": 1.0,
+  "cal/U2": 1.0,
+  "dev/R1": 1.0,
+  "dev/R2": 1.0,
+  "dev/R3": 1.0,
+  "dev/R4": 1.0,
+  "dev/U1": 1.0,
+  "dev/U2": 1.0,
+  "test/R1": 1.0,
+  "test/R2": 1.0,
+  "test/R3": 1.0,
+  "test/R4": 1.0,
+  "test/U1": 1.0,
+  "test/U2": 1.0
+ },
+ "runtime_version": "1",
+ "finished": "2026-12-03 21:55:51"
+}

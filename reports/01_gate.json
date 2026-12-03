@@ -1,0 +1,67 @@
+{
+ "rule_write_rate": 1.0,
+ "statement_first_call_share": 0.9925373134328358,
+ "statement_retry_share": 0.007462686567164179,
+ "statement_verbatim_share": 0.0,
+ "n_statements": 536,
+ "n_rule_probes": 150,
+ "pilot": {
+  "calls": 728,
+  "seconds": 223.2,
+  "requests_per_second": 3.26,
+  "output_tokens_per_second": 218.9,
+  "output_tokens": {
+   "mean": 51.9,
+   "max": 198
+  },
+  "truncated_outputs": 0,
+  "gpu_memory_used_mib": "12071, 15360"
+ },
+ "by_kind": {
+  "R1": {
+   "count": 56,
+   "mean": 1.0
+  },
+  "R2": {
+   "count": 50,
+   "mean": 1.0
+  },
+  "R3": {
+   "count": 30,
+   "mean": 1.0
+  },
+  "R4": {
+   "count": 14,
+   "mean": 1.0
+  },
+  "U1": {
+   "count": 20,
+   "mean": 1.0
+  },
+  "U2": {
+   "count": 20,
+   "mean": 1.0
+  }
+ },
+ "status": {
+  "status": {
+   "json": 728
+  },
+  "user_channel_fallback": {
+   "none": 429,
+   "retry": 1
+  },
+  "tokens": {
+   "completion": 42116,
+   "prompt": 225196,
+   "n": 728
+  }
+ },
+ "gate": {
+  "rule_write_rate_min": 0.95,
+  "verbatim_share_max": 0.3
+ },
+ "passed": true,
+ "dry_run": false,
+ "prompt_id": "eba9b5dd52"
+}

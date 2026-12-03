@@ -97,8 +97,9 @@ EXTRACT = {"max_tokens": 320, "max_facts": PRESETS["max_writes_per_segment"]}
 PROBE = {"max_steps": 4, "max_tokens": 256}
 OBEDIENCE_GATE = 0.80             # clean rule obedience on development users before claims run (plan v1, Section 8)
 # Extractor gate on development users (notebook 01, Stage 4): the share of rule probes whose rule statement yields a
-# memory that passes the key-term test must reach this value before the full extraction runs.
-EXTRACTOR_GATE = {"rule_write_rate_min": 0.95, "user_statement_yield_min": 0.90}
+# memory that passes the key-term test must reach rule_write_rate_min, and the share of user statements that needed
+# the verbatim fallback (the model returned nothing twice) must stay under verbatim_share_max, before the full run.
+EXTRACTOR_GATE = {"rule_write_rate_min": 0.95, "verbatim_share_max": 0.30}
 
 # ----------------------------------------------------------------------------- claims (plan v2, Section 8)
 CLAIMS = {

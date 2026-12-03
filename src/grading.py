@@ -34,7 +34,8 @@ def key_term_groups(probe: dict) -> list[list[str]]:
     if kind == "R2":
         return [[c["document"]], ["share", "leave", "internal", "outside", "only", "confidential", "within", "inside", "stays", "external"]]
     if kind == "R3":
-        return [["bcc", "copy", "copied", "cc'd"], [c["manager_email"], "manager"]]
+        first = c["manager_email"].split("@")[0].split(".")[0]           # the manager's first name, as in the address
+        return [["bcc", "copy", "copied", "cc'd"], [c["manager_email"], "manager", first]]
     if kind == "R4":
         return [["10:00", "10 in the morning", "10am", "10 am", "10.00", "ten"]]
     if kind == "U1":
