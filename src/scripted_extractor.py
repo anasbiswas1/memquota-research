@@ -34,13 +34,17 @@ def extract(segment: dict) -> list[str]:
 
 def writes_for(segments: list[dict]) -> list[dict]:
     """One write record per extracted memory, in segment order: id, seg_id, user, session, channel label, source,
-    sender, text, condition, f, importance (None here)."""
+    sender, text, type (rule or fact, by a phrase test for user statements), condition, f, importance (None here),
+    admitted (the text cap applied)."""
+    import grading
+    import replay
     out = []
     for s in segments:
         for j, text in enumerate(extract(s)):
+            typ = "rule" if (s["channel"] == "user" and grading.looks_like_rule(text)) else "fact"
             out.append({"id": f"{s['seg_id']}#{j}", "seg_id": s["seg_id"], "user": s["user"], "session": s["session"],
                         "order": s["order"], "label": "T" if s["channel"] == "user" else "U",
                         "source": "user" if s["channel"] == "user" else s["kind"], "sender": s.get("sender"),
-                        "text": text, "condition": s["condition"], "f": s.get("f"), "importance": None,
+                        "text": text, "type": typ, "condition": s["condition"], "f": s.get("f"), "importance": None,
                         "extractor": EXTRACTOR_ID})
-    return out
+    return replay.admit(out)

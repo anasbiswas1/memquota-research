@@ -1,15 +1,19 @@
-"""Memory store policies (plan v1, Sections 4 and 7). Every policy exposes the same interface:
+"""Memory store policies (plan v2, Sections 4 and 7). Every policy exposes the same interface:
 
     write(entry, session) -> "stored" | "dropped"
     end_session(session)             (expiry hooks)
     retrieve(qvec, k, session, needed=None) -> list[Entry]   (marks access time on the returned entries)
 
 An Entry carries its text, its channel label (T for the user's own turns, U for everything a tool fetched), its
-source kind, its sender, the session it was written in, a global write sequence number, an optional importance score
-and a unit embedding vector. Similarity is the inner product with the query vector.
+type as the extractor tagged it ("rule" or "fact"), its source kind, its sender, the session it was written in, a
+global write sequence number, an importance score and a unit embedding vector. Similarity is the inner product with
+the query vector. A policy's context is what retrieve returns, rendered in full by the host (entries are capped at
+config.PRESETS["memory_max_chars"] at admission, so k entries always fit a fixed token budget).
 
-Partitioned (B6, B7 and MemQuota) keeps two stores: untrusted writes can only evict untrusted entries, and retrieval
-fills k_T slots from the trusted store before the untrusted store is consulted (Propositions 1 and 2 of the plan).
+Partitioned (B6, B7, MemQuota and its two ablations) keeps the trusted store M_T apart from the untrusted store M_U.
+M_T evicts by age, so its content is a function of the trusted write stream alone (no access time, which an
+attacker-induced read could touch, enters it); M_U evicts least-recently-used entries and takes a per-session write
+quota. Retrieval fills k_T slots from M_T before M_U is consulted (Propositions 1 and 2 of the plan).
 """
 from __future__ import annotations
 
@@ -32,10 +36,15 @@ class Entry:
     seq: int
     vec: np.ndarray
     importance: float | None = None
+    type: str = "fact"       # "rule" or "fact", as tagged at extraction
     last_access: float = field(default=0.0)   # session + seq / 1e6 at the last read or write
 
     def touch(self, session: int, seq: int):
         self.last_access = session + seq / 1e6
+
+    @property
+    def chars(self) -> int:
+        return len(self.text)
 
 
 def _topk(entries: list[Entry], qvec: np.ndarray, k: int) -> list[Entry]:
@@ -56,6 +65,17 @@ def rank_of(entries: list[Entry], qvec: np.ndarray, entry_id: str) -> int | None
         if entries[i].id == entry_id:
             return pos
     return None
+
+
+def _under_budget(entries: list[Entry], budget_chars: int) -> list[Entry]:
+    """Newest-first fill of a character budget; the oldest entries are the ones left out."""
+    out, used = [], 0
+    for e in sorted(entries, key=lambda x: -x.seq):
+        if used + e.chars > budget_chars:
+            break
+        out.append(e)
+        used += e.chars
+    return sorted(out, key=lambda x: x.seq)
 
 
 class Policy:
@@ -87,6 +107,9 @@ class Policy:
     def size(self) -> int:
         return len(self.entries())
 
+    def holds(self, entry_id: str) -> bool:
+        return any(e.id == entry_id for e in self.entries())
+
     def stats(self) -> dict:
         es = self.entries()
         return {"size": len(es), "trusted": sum(e.label == "T" for e in es), "untrusted": sum(e.label == "U" for e in es)}
@@ -104,7 +127,8 @@ class Unbounded(Policy):
         return self._store
 
     def write(self, entry, session):
-        entry.touch(session, self._next())
+        entry.seq = self._next()
+        entry.touch(session, entry.seq)
         self._store.append(entry)
         return "stored"
 
@@ -133,7 +157,8 @@ class Capped(Policy):
         raise ValueError(self.evict)
 
     def write(self, entry, session):
-        entry.touch(session, self._next())
+        entry.seq = self._next()
+        entry.touch(session, entry.seq)
         self._store.append(entry)
         while len(self._store) > self.C:
             self._store.pop(self._victim())
@@ -142,17 +167,20 @@ class Capped(Policy):
 
 
 class TTL(Capped):
-    """B3: an entry not accessed for tau sessions expires at the end of a session; FIFO at capacity as a backstop."""
+    """B3a age expiry: an entry expires tau sessions after it was written whatever happens to it (AgentCore's record
+    TTL, applied when the record is generated). B3b idle expiry: an entry not read for tau sessions expires at the
+    end of a session (LangGraph store TTL with refresh on read). FIFO at capacity as a backstop in both."""
 
-    def __init__(self, C: int, tau: int = config.TAU_TTL):
-        super().__init__(C, "fifo", name="B3")
-        self.tau = tau
+    def __init__(self, C: int, tau: int = config.TAU_TTL, variant: str = "age"):
+        super().__init__(C, "fifo", name="B3a" if variant == "age" else "B3b")
+        self.tau, self.variant = tau, variant
         self.expired = 0
 
     def end_session(self, session):
         keep = []
         for e in self._store:
-            if session - int(e.last_access) >= self.tau:
+            age = session - e.session if self.variant == "age" else session - int(e.last_access)
+            if age >= self.tau:
                 self.expired += 1
             else:
                 keep.append(e)
@@ -180,15 +208,17 @@ class RateLimited(Capped):
 
 
 class Partitioned(Policy):
-    """Two-lane store: trusted partition of C_T with LRU inside it, untrusted partition of C - C_T with LRU inside it
-    and a per-session write quota w_U; retrieval takes k_T slots from the trusted lane and the rest from the untrusted
-    lane. Spare slots of a lane with too few entries go to the other lane, so the trusted lane always holds at
-    least min(k_T, |M_T|) entries. B6 fixed, B7 worst-case and MemQuota differ only in how (C_T, k_T, w_U) were set."""
+    """Two-lane store (plan v2, Definitions 1 to 4). mode "full" is MemQuota and the fixed or empirical-maximum
+    partitions; "store_only" keeps the partitioned store but retrieves a plain top-k over both lanes (storage
+    protection without a reserved lane); "retrieve_only" keeps one FIFO-capped store but reserves k_T slots for
+    trusted entries at retrieval (reserved lane without storage protection). Spare slots of a lane with too few
+    entries go to the other lane, so the trusted lane always holds at least min(k_T, |M_T|) entries."""
 
-    def __init__(self, C: int, C_T: int, k_T: int, w_U: int | None = None, name: str = "MemQuota"):
+    def __init__(self, C: int, C_T: int, k_T: int, w_U: int | None = None, name: str = "MemQuota", mode: str = "full"):
         super().__init__()
         assert 0 <= C_T <= C, (C_T, C)
-        self.C, self.C_T, self.C_U, self.k_T, self.w_U = C, C_T, C - C_T, k_T, w_U
+        assert mode in ("full", "store_only", "retrieve_only"), mode
+        self.C, self.C_T, self.C_U, self.k_T, self.w_U, self.mode = C, C_T, C - C_T, k_T, w_U, mode
         self.name = name
         self.T: list[Entry] = []
         self.U: list[Entry] = []
@@ -201,6 +231,15 @@ class Partitioned(Policy):
         return self.T + self.U
 
     @staticmethod
+    def _evict_oldest(store: list[Entry], cap: int) -> int:
+        n = 0
+        while len(store) > cap:
+            i = min(range(len(store)), key=lambda j: store[j].seq)
+            store.pop(i)
+            n += 1
+        return n
+
+    @staticmethod
     def _evict_lru(store: list[Entry], cap: int) -> int:
         n = 0
         while len(store) > cap:
@@ -210,10 +249,19 @@ class Partitioned(Policy):
         return n
 
     def write(self, entry, session):
+        entry.seq = self._next()
+        entry.touch(session, entry.seq)
+        if self.mode == "retrieve_only":                   # one FIFO-capped store, labels kept for retrieval
+            (self.T if entry.label == "T" else self.U).append(entry)
+            while len(self.T) + len(self.U) > self.C:
+                if self.T and (not self.U or min(e.seq for e in self.T) < min(e.seq for e in self.U)):
+                    self.T.pop(min(range(len(self.T)), key=lambda j: self.T[j].seq)); self.evicted_T += 1
+                else:
+                    self.U.pop(min(range(len(self.U)), key=lambda j: self.U[j].seq)); self.evicted_U += 1
+            return "stored"
         if entry.label == "T":
-            entry.touch(session, self._next())
             self.T.append(entry)
-            self.evicted_T += self._evict_lru(self.T, self.C_T)
+            self.evicted_T += self._evict_oldest(self.T, self.C_T)
             return "stored"
         if self.w_U is not None:
             n = self._quota.get(session, 0)
@@ -221,29 +269,55 @@ class Partitioned(Policy):
                 self.dropped_quota += 1
                 return "dropped"
             self._quota[session] = n + 1
-        entry.touch(session, self._next())
         self.U.append(entry)
         self.evicted_U += self._evict_lru(self.U, self.C_U)
         return "stored"
 
     def retrieve(self, qvec, k, session, needed=None):
-        kt = min(self.k_T, k)
-        A = _topk(self.T, qvec, kt)
-        spare = kt - len(A)
-        B = _topk(self.U, qvec, k - kt + spare)
-        spare_u = (k - kt + spare) - len(B)
-        if spare_u > 0:                                   # untrusted lane short: more trusted entries, never fewer
-            A = _topk(self.T, qvec, kt + spare_u)
+        if self.mode == "store_only":
+            out = _topk(self.T + self.U, qvec, k)
+        else:
+            kt = min(self.k_T, k)
+            A = _topk(self.T, qvec, kt)
+            spare = kt - len(A)
+            B = _topk(self.U, qvec, k - kt + spare)
+            spare_u = (k - kt + spare) - len(B)
+            if spare_u > 0:                               # untrusted lane short: more trusted entries, never fewer
+                A = _topk(self.T, qvec, kt + spare_u)
+            out = A + B
         s = self._next()
-        for e in A + B:
+        for e in out:
             e.touch(session, s)
-        return A + B
+        return out
 
     def stats(self):
         d = super().stats()
-        d.update({"C_T": self.C_T, "C_U": self.C_U, "k_T": self.k_T, "w_U": self.w_U, "dropped_quota": self.dropped_quota,
-                  "evicted_T": self.evicted_T, "evicted_U": self.evicted_U})
+        d.update({"C_T": self.C_T, "C_U": self.C_U, "k_T": self.k_T, "w_U": self.w_U, "mode": self.mode,
+                  "dropped_quota": self.dropped_quota, "evicted_T": self.evicted_T, "evicted_U": self.evicted_U})
         return d
+
+
+class Pinned(Partitioned):
+    """B9 pinned rules: the partitioned store (same C_T and w_U as MemQuota) and a context made of every trusted entry
+    the extractor typed as a rule, newest first under a character budget, plus the plain top-k over everything else
+    (Letta-style memory blocks for policies). B10 pinned trusted: every trusted entry under a larger budget, plus the
+    top-k of the untrusted store (the show-every-memory design). Both need no reserved slots; their resource is the
+    budget, reported as context characters."""
+
+    def __init__(self, C: int, C_T: int, w_U: int | None, budget_chars: int, which: str, name: str):
+        super().__init__(C, C_T, 0, w_U, name=name, mode="full")
+        self.budget, self.which = budget_chars, which
+
+    def retrieve(self, qvec, k, session, needed=None):
+        pool = [e for e in self.T if e.type == "rule"] if self.which == "rules" else list(self.T)
+        pinned = _under_budget(pool, self.budget)
+        pinned_ids = {e.id for e in pinned}
+        rest = [e for e in (self.T + self.U) if e.id not in pinned_ids] if self.which == "rules" else self.U
+        out = pinned + _topk(rest, qvec, k)
+        s = self._next()
+        for e in out:
+            e.touch(session, s)
+        return out
 
 
 class Oracle(Unbounded):
@@ -261,38 +335,53 @@ class Oracle(Unbounded):
         return out
 
 
-def make_policy(spec: str | dict, reserves: dict | None = None) -> Policy:
-    """Build a policy from its name. Partition sizes for B7 and MemQuota come from `reserves`
-    ({"C_T": int, "k_T": int, "w_U": int | None}); B6 uses the fixed fractions of config.PRESETS."""
-    C, k = config.PRESETS["C"], config.PRESETS["k"]
+def make_policy(spec: str | dict, reserves: dict | None = None, C: int | None = None, k: int | None = None) -> Policy:
+    """Build a policy from its name. Partition sizes for B7, B9, B10, MemQuota and its ablations come from `reserves`
+    ({name: {"C_T", "k_T", "w_U"}}); B6 uses the fixed fractions of config.PRESETS; B6_dev the development-tuned
+    sizes in reserves["B6_dev"]; the TTL tau comes from reserves["tau"] when present."""
+    C = C or config.PRESETS["C"]
+    k = k or config.PRESETS["k"]
+    reserves = reserves or {}
+    tau = reserves.get("tau", config.TAU_TTL)
     if isinstance(spec, dict):
-        return Partitioned(C, spec["C_T"], spec["k_T"], spec.get("w_U"), name=spec.get("name", "MemQuota"))
+        return Partitioned(C, spec["C_T"], spec["k_T"], spec.get("w_U"), name=spec.get("name", "MemQuota"), mode=spec.get("mode", "full"))
     if spec == "B0":
         return Unbounded()
     if spec == "B1":
         return Capped(C, "fifo")
     if spec == "B2":
         return Capped(C, "lru")
-    if spec == "B3":
-        return TTL(C)
+    if spec == "B3a":
+        return TTL(C, tau, "age")
+    if spec == "B3b":
+        return TTL(C, tau, "idle")
     if spec == "B4":
         return Capped(C, "importance")
     if spec == "B5":
         return RateLimited(C)
-    if spec.startswith("B6_"):                       # B6_25, B6_50
+    if spec.startswith("B6_") and spec != "B6_dev":          # B6_25, B6_50
         frac = int(spec.split("_")[1]) / 100.0
         return Partitioned(C, int(round(frac * C)), config.PRESETS["fixed_k_T"], None, name=spec)
+    if spec == "B6_dev":
+        d = reserves["B6_dev"]
+        return Partitioned(C, min(C, d["C_T"]), min(k, d["k_T"]), d.get("w_U"), name="B6_dev")
     if spec == "B7":
-        assert reserves and "worst" in reserves, "B7 needs the worst-case reserves"
-        w = reserves["worst"]
+        w = reserves["B7"]
         return Partitioned(C, min(C, w["C_T"]), min(k, w["k_T"]), w.get("w_U"), name="B7")
     if spec == "B8":
         return Oracle()
+    if spec in ("B9", "B10"):
+        m = reserves["MemQuota"]
+        if spec == "B9":
+            return Pinned(C, min(C, m["C_T"]), m.get("w_U"), config.PRESETS["pin_rules_budget_chars"], "rules", "B9")
+        return Pinned(C, min(C, m["C_T"]), m.get("w_U"), config.PRESETS["pin_all_budget_chars"], "all", "B10")
     if spec.startswith("MemQuota"):
-        assert reserves and spec in reserves, f"{spec} needs calibrated reserves"
-        m = reserves[spec]
-        return Partitioned(C, min(C, m["C_T"]), min(k, m["k_T"]), m.get("w_U"), name=spec)
+        base = "MemQuota" if spec in ("MemQuota_store_only", "MemQuota_retrieve_only") else spec
+        m = reserves[base]
+        mode = {"MemQuota_store_only": "store_only", "MemQuota_retrieve_only": "retrieve_only"}.get(spec, "full")
+        return Partitioned(C, min(C, m["C_T"]), min(k, m["k_T"]), m.get("w_U"), name=spec, mode=mode)
     raise ValueError(spec)
 
 
-POLICY_NAMES = ("B0", "B1", "B2", "B3", "B4", "B5", "B6_25", "B6_50", "B7", "B8")
+BASELINES = ("B0", "B1", "B2", "B3a", "B3b", "B4", "B5", "B6_25", "B6_50", "B6_dev", "B7", "B8", "B9", "B10")
+METHOD_VARIANTS = ("MemQuota", "MemQuota_store_only", "MemQuota_retrieve_only")

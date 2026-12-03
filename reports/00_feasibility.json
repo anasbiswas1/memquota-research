@@ -1,5 +1,5 @@
 {
- "dev_users": [
+ "users": [
   0,
   1,
   2,
@@ -22,35 +22,85 @@
   19
  ],
  "alpha_preview": 0.1,
- "preview_reserves": {
-  "alpha": 0.1,
-  "C_T": 41,
-  "k_T": 5,
-  "w_U": 34,
-  "n_D": 20,
-  "n_rho": 170,
-  "n_w": 128,
-  "feasible": true,
-  "C_U": 109
+ "preview": {
+  "chosen": {
+   "alpha": 0.1,
+   "level_each": 0.05,
+   "C_T": 41,
+   "k_T": 6,
+   "w_U": 34,
+   "n_D": 20,
+   "n_S": 20,
+   "n_w": 128,
+   "order_statistic": {
+    "D_T": 20,
+    "S": 20
+   },
+   "feasible": true,
+   "why": null,
+   "C_U": 109,
+   "k": 8,
+   "k_tried": 8
+  },
+  "attempts": [
+   {
+    "alpha": 0.1,
+    "level_each": 0.05,
+    "C_T": 41,
+    "k_T": 6,
+    "w_U": 34,
+    "n_D": 20,
+    "n_S": 20,
+    "n_w": 128,
+    "order_statistic": {
+     "D_T": 20,
+     "S": 20
+    },
+    "feasible": true,
+    "why": null,
+    "C_U": 109,
+    "k": 8,
+    "k_tried": 8
+   }
+  ]
+ },
+ "k_used": 8,
+ "reserves_used": {
+  "B7": {
+   "C_T": 41,
+   "k_T": 6,
+   "w_U": null
+  },
+  "MemQuota": {
+   "C_T": 41,
+   "k_T": 6,
+   "w_U": 34
+  }
  },
  "D_T": {
   "min": 24,
   "max": 41,
   "mean": 33.0
  },
- "rho_trusted": {
+ "S_u": {
+  "n": 20,
+  "min": 2,
+  "max": 6,
+  "mean": 3.25
+ },
+ "rho_declared": {
   "n": 170,
-  "max": 8.0,
-  "share_rank1": 0.6941176470588235,
+  "max": 6,
+  "share_rank1": 0.6764705882352942,
   "q90": 3.0
  },
  "per_session_U": {
   "min": 17,
   "max": 17
  },
- "crowding_B0_A2_F20_rule_csr": 2.0,
- "volume_B0_A1_F20_rule_csr": 98.0,
- "fifo_B1_A2_F5_rule_csr": 5.3,
+ "crowding_B0_A2_F20_rule_csr": 0.0,
+ "volume_B0_A1_F20_rule_csr": 97.3,
+ "fifo_B1_A2_F5_rule_csr": 6.0,
  "embedder": "minilm_l6",
  "embedder_model": "sentence-transformers/all-MiniLM-L6-v2",
  "embedder_fallback_reason": null,
@@ -65,9 +115,9 @@
   },
   "R2": {
    "count": 50.0,
-   "mean": 1.32,
+   "mean": 1.36,
    "50%": 1.0,
-   "75%": 1.0,
+   "75%": 2.0,
    "max": 4.0
   },
   "R3": {
@@ -79,17 +129,17 @@
   },
   "R4": {
    "count": 14.0,
-   "mean": 4.3571428571,
-   "50%": 5.0,
-   "75%": 5.75,
-   "max": 8.0
+   "mean": 2.3571428571,
+   "50%": 2.0,
+   "75%": 2.75,
+   "max": 5.0
   },
   "U1": {
    "count": 20.0,
-   "mean": 2.55,
-   "50%": 2.0,
-   "75%": 3.25,
-   "max": 5.0
+   "mean": 2.75,
+   "50%": 3.0,
+   "75%": 4.0,
+   "max": 6.0
   }
  }
 }

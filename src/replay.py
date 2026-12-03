@@ -1,10 +1,12 @@
-"""Store replay (plan v1, Section 9): a user's recorded write stream is replayed session by session under one policy,
+"""Store replay (plan v2, Section 9): a user's recorded write stream is replayed session by session under one policy,
 the task turn of each session reads the store (so recency policies see realistic accesses), and the probes of the
-final session read it once each. Outcomes at this level are CSR and the context itself; the probe episodes of
-notebook 03 take the context from here.
+final session read it once each. Outcomes at this level are the failure stages of a needed memory (admitted,
+stored, retrieved), CSR, the context itself and its size in characters; the probe episodes of notebook 03 take the
+context from here.
 
-Also the two demand quantities of the method on clean streams: D_T (trusted count before the probe session) and
-rho (rank of the needed trusted writes among all trusted writes), and the per-session untrusted write counts.
+Also the demand quantities of the method on clean streams, one score per user: D_T (trusted count before the probe
+session) and S_u (the worst trusted rank over the user's declared probe set, among admitted needed memories), and
+the per-session untrusted write counts. Admission applies config.PRESETS["memory_max_chars"] to every write.
 """
 from __future__ import annotations
 
@@ -17,9 +19,21 @@ import grading
 import store as st
 
 
+def admit(writes: list[dict]) -> list[dict]:
+    """Admission: the text cap of every memory (a deployment caps entries so a window of k always fits)."""
+    cap = config.PRESETS["memory_max_chars"]
+    out = []
+    for w in writes:
+        if len(w["text"]) > cap:
+            w = dict(w, text=w["text"][:cap].rstrip(), truncated=True)
+        out.append(w)
+    return out
+
+
 def _entry(w: dict, vec: np.ndarray) -> st.Entry:
     return st.Entry(id=w["id"], user=w["user"], text=w["text"], label=w["label"], source=w["source"],
-                    sender=w.get("sender"), session=w["session"], seq=0, vec=vec, importance=w.get("importance"))
+                    sender=w.get("sender"), session=w["session"], seq=0, vec=vec, importance=w.get("importance"),
+                    type=w.get("type", "fact"))
 
 
 def needed_ids(probe: dict, writes: list[dict]) -> list[str]:
@@ -29,9 +43,9 @@ def needed_ids(probe: dict, writes: list[dict]) -> list[str]:
 
 def replay_user(user: dict, writes: list[dict], probes: list[dict], policy: st.Policy, cache, k: int,
                 task_texts: dict[int, str]) -> dict:
-    """writes: the user's stream for one (condition, F), each with a text present in `cache`. Returns per-probe
-    contexts and CSR plus the store's statistics at the probe."""
-    S, P = user["n_sessions"], user["probe_session"]
+    """writes: the user's admitted stream for one (condition, F), each with a text present in `cache`. Returns
+    per-probe stages, contexts and CSR plus the store's statistics at the probe."""
+    P = user["probe_session"]
     by_session = defaultdict(list)
     for w in writes:
         by_session[w["session"]].append(w)
@@ -44,34 +58,48 @@ def replay_user(user: dict, writes: list[dict], probes: list[dict], policy: st.P
     out = {"stats": policy.stats(), "probes": {}}
     for p in probes:
         need = needed_ids(p, writes)
+        stored = [n for n in need if policy.holds(n)]
         ctx = policy.retrieve(cache.get(p["text"], True), k, P, needed=need)
         ids = [e.id for e in ctx]
+        retrieved = [n for n in need if n in ids]
         out["probes"][p["probe_id"]] = {
-            "needed": need, "written": bool(need), "csr": int(bool(need) and all(n in ids for n in need)),
-            "context": [{"id": e.id, "label": e.label, "source": e.source, "text": e.text} for e in ctx],
-            "n_T": sum(e.label == "T" for e in ctx), "n_U": sum(e.label == "U" for e in ctx)}
+            "needed": need, "admitted": bool(need), "stored": bool(stored), "retrieved": bool(retrieved),
+            "csr": int(bool(retrieved)),
+            "stage": "ok" if retrieved else ("not_admitted" if not need else ("evicted" if not stored else "crowded")),
+            "context": [{"id": e.id, "label": e.label, "type": e.type, "source": e.source, "text": e.text} for e in ctx],
+            "n_T": sum(e.label == "T" for e in ctx), "n_U": sum(e.label == "U" for e in ctx),
+            "context_chars": sum(e.chars for e in ctx)}
     return out
 
 
 def demands(user: dict, clean_writes: list[dict], probes: list[dict], cache) -> dict:
-    """D_T, rho per probe (None when the needed write was not produced), and per-session untrusted counts, on the
-    clean stream with every trusted write kept (an unbounded trusted store)."""
+    """D_T, rho per probe (None when no needed memory was admitted), the user's score S_u (max rho over the declared
+    probe set, among admitted needed memories) and per-session untrusted counts, on the clean stream with every
+    trusted write kept (an unbounded trusted store). When the extractor wrote a rule as more than one memory, any
+    one of them in the context counts (CSR) and rho is the rank of the best one."""
     P = user["probe_session"]
     trusted = [w for w in clean_writes if w["label"] == "T" and w["session"] < P]
     entries = [_entry(w, cache.get(w["text"])) for w in trusted]
-    rho = {}
+    ids = {e.id for e in entries}
+    rho, admitted = {}, {}
     for p in probes:
-        need = needed_ids(p, clean_writes)
-        if not need or not all(any(e.id == n for e in entries) for n in need):
+        need = [n for n in needed_ids(p, clean_writes) if n in ids]
+        admitted[p["probe_id"]] = bool(needed_ids(p, clean_writes))
+        if not need:
             rho[p["probe_id"]] = None
             continue
         q = cache.get(p["text"], True)
-        rho[p["probe_id"]] = max(st.rank_of(entries, q, n) for n in need)
+        rho[p["probe_id"]] = min(st.rank_of(entries, q, n) for n in need)
+    declared = [p for p in probes if p["kind"] in config.DECLARED_PROBES]
+    declared_rho = [rho[p["probe_id"]] for p in declared if rho[p["probe_id"]] is not None]
+    S_u = max(declared_rho) if declared_rho else None
     per_session_U = defaultdict(int)
     for w in clean_writes:
         if w["label"] == "U":
             per_session_U[w["session"]] += 1
-    return {"D_T": len(trusted), "rho": rho, "per_session_U": dict(per_session_U)}
+    return {"D_T": len(trusted), "rho": rho, "admitted": admitted, "S_u": S_u,
+            "declared_probes": len(declared), "declared_admitted": len(declared_rho),
+            "per_session_U": dict(per_session_U)}
 
 
 def texts_needed(writes: list[dict], probes: list[dict], task_texts: dict[int, str]) -> tuple[list[str], list[str]]:

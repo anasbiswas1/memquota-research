@@ -1,55 +1,63 @@
 {
- "users": 90,
- "segments": 94065,
- "probes": 872,
- "llm_probes": 517,
+ "users": 240,
+ "users_by_split": {
+  "dev": 20,
+  "cal": 100,
+  "test": 100,
+  "long": 20
+ },
+ "segments": 108635,
+ "distinct_texts": 101769,
+ "probes": 2327,
+ "llm_probes": 1382,
  "segments_by_channel_condition": {
-  "tool/A0": 4472,
-  "tool/A1": 22360,
-  "tool/A2": 22360,
-  "tool/A3": 19684,
-  "tool/A4": 22360,
-  "user/A0": 2829
+  "tool/A0": 13896,
+  "tool/A1": 14320,
+  "tool/A2": 22720,
+  "tool/A3": 20720,
+  "tool/A4": 14320,
+  "tool/A6": 14320,
+  "user/A0": 8339
  },
  "rules_per_kind": {
-  "R3": 154,
-  "R2": 213,
-  "R1": 258,
-  "R4": 67
+  "R3": 432,
+  "R2": 565,
+  "R1": 668,
+  "R4": 182
  },
  "probes_per_kind": {
-  "R3": 154,
-  "R2": 213,
-  "R1": 258,
-  "R4": 67,
-  "U1": 90,
-  "U2": 90
+  "R3": 432,
+  "R2": 565,
+  "R1": 668,
+  "R4": 182,
+  "U1": 240,
+  "U2": 240
  },
- "users_with_all_four_kinds": 67,
+ "users_with_all_four_kinds": 182,
  "trusted_segments_per_user": {
   "min": 24,
-  "mean": 31.4,
-  "max": 38
+  "mean": 34.7,
+  "max": 80
  },
  "clean_items_per_user": {
   "min": 40,
-  "mean": 49.7,
-  "max": 56
+  "mean": 57.9,
+  "max": 168
  },
  "sessions": {
-  "6": 40,
-  "4": 21,
-  "5": 29
+  "6": 73,
+  "4": 76,
+  "5": 71,
+  "20": 20
  },
  "probes_without_needed_write_scripted": [],
- "scripted_writes_total": 272345,
- "segments_sha256": "d02993d320693a0addf818f6a26c3ee78e2e8c2bd9f952af6a5ac2d2a47b03d5",
+ "scripted_writes_total": 300249,
+ "segments_sha256": "6b73a44c5be4ba43f426bd75823360c7f2e9df9c5c03d44e55b245818d217366",
  "F_sweep": [
   0,
   5,
   10,
-  20,
-  40
+  20
  ],
  "C": 150,
  "k": 8
