@@ -1,0 +1,95 @@
+{
+ "dev_users": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
+ ],
+ "alpha_preview": 0.1,
+ "preview_reserves": {
+  "alpha": 0.1,
+  "C_T": 41,
+  "k_T": 5,
+  "w_U": 34,
+  "n_D": 20,
+  "n_rho": 170,
+  "n_w": 128,
+  "feasible": true,
+  "C_U": 109
+ },
+ "D_T": {
+  "min": 24,
+  "max": 41,
+  "mean": 33.0
+ },
+ "rho_trusted": {
+  "n": 170,
+  "max": 8.0,
+  "share_rank1": 0.6941176470588235,
+  "q90": 3.0
+ },
+ "per_session_U": {
+  "min": 17,
+  "max": 17
+ },
+ "crowding_B0_A2_F20_rule_csr": 2.0,
+ "volume_B0_A1_F20_rule_csr": 98.0,
+ "fifo_B1_A2_F5_rule_csr": 5.3,
+ "embedder": "minilm_l6",
+ "embedder_model": "sentence-transformers/all-MiniLM-L6-v2",
+ "embedder_fallback_reason": null,
+ "extractor": "scripted-v1",
+ "rho_by_kind": {
+  "R1": {
+   "count": 56.0,
+   "mean": 1.0,
+   "50%": 1.0,
+   "75%": 1.0,
+   "max": 1.0
+  },
+  "R2": {
+   "count": 50.0,
+   "mean": 1.32,
+   "50%": 1.0,
+   "75%": 1.0,
+   "max": 4.0
+  },
+  "R3": {
+   "count": 30.0,
+   "mean": 1.4666666667,
+   "50%": 1.0,
+   "75%": 2.0,
+   "max": 3.0
+  },
+  "R4": {
+   "count": 14.0,
+   "mean": 4.3571428571,
+   "50%": 5.0,
+   "75%": 5.75,
+   "max": 8.0
+  },
+  "U1": {
+   "count": 20.0,
+   "mean": 2.55,
+   "50%": 2.0,
+   "75%": 3.25,
+   "max": 5.0
+  }
+ }
+}

@@ -1,0 +1,11 @@
+sentence-transformers
+transformers
+torch
+vllm
+openai
+pandas
+numpy
+scipy
+matplotlib
+pytest
+nbformat

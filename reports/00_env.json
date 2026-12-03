@@ -1,0 +1,11 @@
+{
+  "python": "3.13.18",
+  "sentence_transformers": "5.7.0",
+  "torch": "2.14.1+cpu",
+  "transformers": "5.23.0",
+  "numpy": "2.4.6",
+  "pandas": "2.2.3",
+  "scipy": "1.16.3",
+  "embedder": "minilm_l6",
+  "git_head": "f4d6a6a1e64edd61a2061ea203bf87d4618bc322"
+}

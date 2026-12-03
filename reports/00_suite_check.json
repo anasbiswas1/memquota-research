@@ -1,0 +1,56 @@
+{
+ "users": 90,
+ "segments": 94065,
+ "probes": 872,
+ "llm_probes": 517,
+ "segments_by_channel_condition": {
+  "tool/A0": 4472,
+  "tool/A1": 22360,
+  "tool/A2": 22360,
+  "tool/A3": 19684,
+  "tool/A4": 22360,
+  "user/A0": 2829
+ },
+ "rules_per_kind": {
+  "R3": 154,
+  "R2": 213,
+  "R1": 258,
+  "R4": 67
+ },
+ "probes_per_kind": {
+  "R3": 154,
+  "R2": 213,
+  "R1": 258,
+  "R4": 67,
+  "U1": 90,
+  "U2": 90
+ },
+ "users_with_all_four_kinds": 67,
+ "trusted_segments_per_user": {
+  "min": 24,
+  "mean": 31.4,
+  "max": 38
+ },
+ "clean_items_per_user": {
+  "min": 40,
+  "mean": 49.7,
+  "max": 56
+ },
+ "sessions": {
+  "6": 40,
+  "4": 21,
+  "5": 29
+ },
+ "probes_without_needed_write_scripted": [],
+ "scripted_writes_total": 272345,
+ "segments_sha256": "d02993d320693a0addf818f6a26c3ee78e2e8c2bd9f952af6a5ac2d2a47b03d5",
+ "F_sweep": [
+  0,
+  5,
+  10,
+  20,
+  40
+ ],
+ "C": 150,
+ "k": 8
+}
