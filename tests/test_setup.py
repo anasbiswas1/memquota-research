@@ -169,6 +169,42 @@ def test_flood_immunity_property():
         assert sorted(e.id for e in pol.T) == sorted(e.id for e in ref.T)      # same evictions with or without the flood
 
 
+def test_statement_linked_retrieval():
+    """Amendment 2: the fragments of one source item (ids <item>#<j>) are retrieved together, in stored order, and
+    slot_of is exactly the membership test of the k-window, in every policy that uses the shared top-k."""
+    r = np.random.default_rng(7)
+    items = {"u0_s0_A0_0001": 2, "u0_s0_A0_0002": 1, "u0_s1_A0_0003": 3, "u0_s2_A0_0004": 1, "u0_s3_A0_0005": 2}
+    entries = []
+    for seg, n in items.items():
+        for j in range(n):
+            v = r.standard_normal(16).astype(np.float32)
+            v /= np.linalg.norm(v)
+            entries.append(st.Entry(id=f"{seg}#{j}", user=0, text=f"{seg} {j}", label="T", source="user", sender=None,
+                                    session=int(seg.split("_")[1][1:]), seq=0, vec=v))
+    q = r.standard_normal(16).astype(np.float32)
+    q /= np.linalg.norm(q)
+    order = st._linked_order(entries, q)
+    ids = [entries[i].id for i in order]
+    assert sorted(ids) == sorted(e.id for e in entries)                 # a permutation
+    for seg, n in items.items():                                         # fragments adjacent and in stored order
+        pos = [ids.index(f"{seg}#{j}") for j in range(n)]
+        assert pos == list(range(pos[0], pos[0] + n)), (seg, pos)
+    best = int(np.argmax([float(e.vec @ q) for e in entries]))           # the best entry's item comes first
+    assert st.group_of(ids[0]) == st.group_of(entries[best].id)
+    for k in range(0, len(entries) + 1):                                 # slot_of <=> in the k-window
+        window = {e.id for e in st._topk(entries, q, k)}
+        assert window == {e.id for e in entries if st.slot_of(entries, q, e.id) <= k}
+        assert len(window) == min(k, len(entries))
+    # the same holds through a policy's retrieve (B0), and the plain rank of a late fragment is worse than its slot
+    pol = st.Unbounded()
+    for e in entries:
+        pol.write(st.Entry(**{**e.__dict__}), e.session)
+    assert [e.id for e in pol.retrieve(q, 4, 9)] == ids[:4]
+    second = [e for e in entries if e.id == f"{st.group_of(ids[0])}#1"]
+    if second:
+        assert st.slot_of(entries, q, second[0].id) <= 2
+
+
 def test_partition_quota_and_capacity():
     r = np.random.default_rng(1)
     pol = st.Partitioned(C=20, C_T=5, k_T=2, w_U=3)

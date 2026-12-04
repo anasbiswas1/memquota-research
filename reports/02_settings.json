@@ -1,6 +1,8 @@
 {
- "CAL_VERSION": "1",
- "STORE_VERSION": "1",
+ "revision": 2,
+ "retrieval": "statement-linked",
+ "CAL_VERSION": "2",
+ "STORE_VERSION": "2",
  "C": 200,
  "k": 8,
  "capacity_rule": {
@@ -18,24 +20,24 @@
   "n_users": 20
  },
  "tau": {
-  "fifo_clean": 1.0,
+  "fifo_clean": 0.8720238095238095,
   "table": [
    {
     "tau": 3,
     "B3a_clean": 0.0,
-    "B3b_clean": 0.08412698412698413,
+    "B3b_clean": 0.03234126984126984,
     "within_margin": false
    },
    {
     "tau": 4,
     "B3a_clean": 0.019642857142857142,
-    "B3b_clean": 0.1941468253968254,
+    "B3b_clean": 0.12063492063492062,
     "within_margin": false
    },
    {
     "tau": 6,
-    "B3a_clean": 0.3884920634920635,
-    "B3b_clean": 0.6051587301587301,
+    "B3a_clean": 0.33571428571428574,
+    "B3b_clean": 0.4750992063492063,
     "within_margin": false
    }
   ],
@@ -166,12 +168,12 @@
   "reserves": {
    "MemQuota": {
     "C_T": 82,
-    "k_T": 14,
+    "k_T": 11,
     "w_U": 40
    },
    "tau": 6
   },
-  "S_u_max": 36,
+  "S_u_max": 11,
   "sizing": "empirical maxima of the 20 long-history users (descriptive)"
  }
 }

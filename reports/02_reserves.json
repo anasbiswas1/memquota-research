@@ -1,13 +1,33 @@
 {
+ "revision": 2,
+ "retrieval": "statement-linked",
  "alphas": {
   "0.1": {
-   "chosen": null,
+   "chosen": {
+    "alpha": 0.1,
+    "level_each": 0.05,
+    "C_T": 40,
+    "k_T": 6,
+    "w_U": 40,
+    "n_D": 100,
+    "n_S": 100,
+    "n_w": 601,
+    "order_statistic": {
+     "D_T": 96,
+     "S": 96
+    },
+    "feasible": true,
+    "why": null,
+    "C_U": 160,
+    "k": 8,
+    "k_tried": 8
+   },
    "attempts": [
     {
      "alpha": 0.1,
      "level_each": 0.05,
      "C_T": 40,
-     "k_T": 21,
+     "k_T": 6,
      "w_U": 40,
      "n_D": 100,
      "n_S": 100,
@@ -16,54 +36,40 @@
       "D_T": 96,
       "S": 96
      },
-     "feasible": false,
-     "why": "k_T = 21 leaves -13 untrusted slots of 8, below 2",
+     "feasible": true,
+     "why": null,
+     "C_U": 160,
+     "k": 8,
      "k_tried": 8
-    },
-    {
-     "alpha": 0.1,
-     "level_each": 0.05,
-     "C_T": 40,
-     "k_T": 21,
-     "w_U": 40,
-     "n_D": 100,
-     "n_S": 100,
-     "n_w": 601,
-     "order_statistic": {
-      "D_T": 96,
-      "S": 96
-     },
-     "feasible": false,
-     "why": "k_T = 21 leaves -9 untrusted slots of 12, below 2",
-     "k_tried": 12
-    },
-    {
-     "alpha": 0.1,
-     "level_each": 0.05,
-     "C_T": 40,
-     "k_T": 21,
-     "w_U": 40,
-     "n_D": 100,
-     "n_S": 100,
-     "n_w": 601,
-     "order_statistic": {
-      "D_T": 96,
-      "S": 96
-     },
-     "feasible": false,
-     "why": "k_T = 21 leaves -5 untrusted slots of 16, below 2",
-     "k_tried": 16
     }
    ]
   },
   "0.05": {
-   "chosen": null,
+   "chosen": {
+    "alpha": 0.05,
+    "level_each": 0.025,
+    "C_T": 41,
+    "k_T": 8,
+    "w_U": 40,
+    "n_D": 100,
+    "n_S": 100,
+    "n_w": 601,
+    "order_statistic": {
+     "D_T": 99,
+     "S": 99
+    },
+    "feasible": true,
+    "why": null,
+    "C_U": 159,
+    "k": 12,
+    "k_tried": 12
+   },
    "attempts": [
     {
      "alpha": 0.05,
      "level_each": 0.025,
      "C_T": 41,
-     "k_T": 27,
+     "k_T": 8,
      "w_U": 40,
      "n_D": 100,
      "n_S": 100,
@@ -73,14 +79,14 @@
       "S": 99
      },
      "feasible": false,
-     "why": "k_T = 27 leaves -19 untrusted slots of 8, below 2",
+     "why": "k_T = 8 leaves 0 untrusted slots of 8, below 2",
      "k_tried": 8
     },
     {
      "alpha": 0.05,
      "level_each": 0.025,
      "C_T": 41,
-     "k_T": 27,
+     "k_T": 8,
      "w_U": 40,
      "n_D": 100,
      "n_S": 100,
@@ -89,26 +95,11 @@
       "D_T": 99,
       "S": 99
      },
-     "feasible": false,
-     "why": "k_T = 27 leaves -15 untrusted slots of 12, below 2",
+     "feasible": true,
+     "why": null,
+     "C_U": 159,
+     "k": 12,
      "k_tried": 12
-    },
-    {
-     "alpha": 0.05,
-     "level_each": 0.025,
-     "C_T": 41,
-     "k_T": 27,
-     "w_U": 40,
-     "n_D": 100,
-     "n_S": 100,
-     "n_w": 601,
-     "order_statistic": {
-      "D_T": 99,
-      "S": 99
-     },
-     "feasible": false,
-     "why": "k_T = 27 leaves -11 untrusted slots of 16, below 2",
-     "k_tried": 16
     }
    ]
   }
@@ -116,12 +107,12 @@
  "reserves": {
   "MemQuota": {
    "C_T": 40,
-   "k_T": 14,
+   "k_T": 6,
    "w_U": 40
   },
   "B7": {
    "C_T": 41,
-   "k_T": 27,
+   "k_T": 8,
    "w_U": null
   },
   "B6_dev": {
@@ -129,11 +120,18 @@
    "k_T": 2,
    "w_U": null
   },
-  "tau": 6
+  "tau": 6,
+  "MemQuota_a05": {
+   "C_T": 41,
+   "k_T": 8,
+   "w_U": 40
+  }
  },
- "k_main": 16,
- "k_override": {},
- "certified_retrieval": false,
+ "k_main": 8,
+ "k_override": {
+  "MemQuota_a05": 12
+ },
+ "certified_retrieval": true,
  "per_kind_k_T": {
   "0.1": {
    "R1": {
@@ -158,8 +156,8 @@
    },
    "U1": {
     "n_users": 100,
-    "k_T_kind": 21,
-    "max": 27
+    "k_T_kind": 6,
+    "max": 7
    }
   },
   "0.05": {
@@ -170,7 +168,7 @@
    },
    "R2": {
     "n_users": 100,
-    "k_T_kind": 7,
+    "k_T_kind": 8,
     "max": 8
    },
    "R3": {
@@ -185,8 +183,8 @@
    },
    "U1": {
     "n_users": 100,
-    "k_T_kind": 27,
-    "max": 27
+    "k_T_kind": 7,
+    "max": 7
    }
   }
  },
@@ -194,13 +192,13 @@
  "n_cal": 100,
  "S_u_cal": {
   "count": 100.0,
-  "mean": 12.3,
-  "std": 4.781065347659019,
-  "min": 5.0,
-  "25%": 9.0,
-  "50%": 11.5,
-  "75%": 15.25,
-  "max": 27.0
+  "mean": 3.75,
+  "std": 1.3055824196677337,
+  "min": 2.0,
+  "25%": 3.0,
+  "50%": 4.0,
+  "75%": 4.0,
+  "max": 8.0
  },
  "D_T_cal": {
   "count": 100.0,
@@ -212,5 +210,5 @@
   "75%": 35.0,
   "max": 41.0
  },
- "CAL_VERSION": "1"
+ "CAL_VERSION": "2"
 }

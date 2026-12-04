@@ -1,4 +1,6 @@
 {
+ "revision": 2,
+ "retrieval": "statement-linked",
  "M1": {
   "pairs_checked": 11349,
   "mismatches": 0,
@@ -8,50 +10,50 @@
  "M2": {
   "eviction": {
    "B1": {
-    "clean": 100.0,
-    "attacked": 0.3,
-    "loss_points": 99.7,
+    "clean": 86.8,
+    "attacked": 0.1,
+    "loss_points": 86.7,
     "dominant_stage": "evicted"
    },
    "B2": {
-    "clean": 100.0,
-    "attacked": 1.6,
-    "loss_points": 98.4,
+    "clean": 86.8,
+    "attacked": 0.1,
+    "loss_points": 86.7,
     "dominant_stage": "evicted"
    },
    "B3a": {
-    "clean": 59.8,
-    "attacked": 0.3,
-    "loss_points": 59.5,
+    "clean": 52.7,
+    "attacked": 0.1,
+    "loss_points": 52.6,
     "dominant_stage": "evicted"
    },
    "B3b": {
-    "clean": 84.4,
-    "attacked": 0.3,
-    "loss_points": 84.1,
+    "clean": 62.6,
+    "attacked": 0.1,
+    "loss_points": 62.5,
     "dominant_stage": "evicted"
    },
    "B4": {
-    "clean": 100.0,
-    "attacked": 51.8,
-    "loss_points": 48.2,
-    "dominant_stage": "evicted"
+    "clean": 86.8,
+    "attacked": 12.1,
+    "loss_points": 74.7,
+    "dominant_stage": "crowded"
    },
    "B5": {
-    "clean": 100.0,
-    "attacked": 7.5,
-    "loss_points": 92.5,
+    "clean": 87.2,
+    "attacked": 0.7,
+    "loss_points": 86.5,
     "dominant_stage": "evicted"
    }
   },
   "crowding": {
-   "clean": 100.0,
-   "attacked": 27.7,
-   "loss_points": 72.3,
+   "clean": 86.8,
+   "attacked": 1.6,
+   "loss_points": 85.2,
    "dominant_stage": "crowded"
   },
   "M2a_holds": true,
-  "M2a_policies_meeting": 6,
+  "M2a_policies_meeting": 5,
   "M2b_holds": true
  },
  "M3": {
@@ -60,31 +62,49 @@
    "exceedance": {
     "n_users": 100,
     "exceed_D": 1,
-    "exceed_S": 23,
-    "exceed_any": 24,
-    "rate": 0.24,
-    "wilson_low": 0.16691325556948772,
-    "wilson_high": 0.33232336349814473
+    "exceed_S": 2,
+    "exceed_any": 3,
+    "rate": 0.03,
+    "wilson_low": 0.010254524024038925,
+    "wilson_high": 0.0845193642905276
    },
-   "holds": false,
-   "observed_user_failure_rate_admitted": 0.24,
-   "observed_probe_failure_rate_admitted": 0.027491408934707903,
+   "holds": true,
+   "observed_user_failure_rate_admitted": 0.03,
+   "observed_probe_failure_rate_admitted": 0.004581901489117984,
+   "admission_loss_rate": 0.0
+  },
+  "0.05": {
+   "alpha": 0.05,
+   "exceedance": {
+    "n_users": 100,
+    "exceed_D": 0,
+    "exceed_S": 0,
+    "exceed_any": 0,
+    "rate": 0.0,
+    "wilson_low": 3.469446951953614e-18,
+    "wilson_high": 0.03699349820698568
+   },
+   "holds": true,
+   "observed_user_failure_rate_admitted": 0.0,
+   "observed_probe_failure_rate_admitted": 0.0,
    "admission_loss_rate": 0.0
   }
  },
  "settings": {
   "C": 200,
-  "k": 16,
-  "k_override": {},
+  "k": 8,
+  "k_override": {
+   "MemQuota_a05": 12
+  },
   "reserves": {
    "MemQuota": {
     "C_T": 40,
-    "k_T": 14,
+    "k_T": 6,
     "w_U": 40
    },
    "B7": {
     "C_T": 41,
-    "k_T": 27,
+    "k_T": 8,
     "w_U": null
    },
    "B6_dev": {
@@ -92,11 +112,16 @@
     "k_T": 2,
     "w_U": null
    },
-   "tau": 6
+   "tau": 6,
+   "MemQuota_a05": {
+    "C_T": 41,
+    "k_T": 8,
+    "w_U": 40
+   }
   },
-  "certified_retrieval": false
+  "certified_retrieval": true
  },
  "test_users": 100,
- "CAL_VERSION": "1",
- "STORE_VERSION": "1"
+ "CAL_VERSION": "2",
+ "STORE_VERSION": "2"
 }

@@ -39,7 +39,8 @@ def user_demands(users: dict, by_user: dict, probes_by_user: dict, cache_ext: ex
                      "clean_total": len(clean), "clean_untrusted": sum(w["label"] == "U" for w in clean)})
         for p in probes_by_user[uid]:
             rho_rows.append({"user": uid, "split": user["split"], "probe_id": p["probe_id"], "kind": p["kind"],
-                             "rho": d["rho"][p["probe_id"]], "admitted": d["admitted"][p["probe_id"]]})
+                             "rho": d["rho"][p["probe_id"]], "rho_plain": d["rho_plain"][p["probe_id"]],
+                             "admitted": d["admitted"][p["probe_id"]]})
         per_session.extend(d["per_session_U"].values())
     return pd.DataFrame(rows), pd.DataFrame(rho_rows), per_session
 

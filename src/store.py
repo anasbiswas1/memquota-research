@@ -14,6 +14,14 @@ Partitioned (B6, B7, MemQuota and its two ablations) keeps the trusted store M_T
 M_T evicts by age, so its content is a function of the trusted write stream alone (no access time, which an
 attacker-induced read could touch, enters it); M_U evicts least-recently-used entries and takes a per-session write
 quota. Retrieval fills k_T slots from M_T before M_U is consulted (Propositions 1 and 2 of the plan).
+
+Statement-linked retrieval (docs/amendments.md, amendment 2; STORE_VERSION 2). The extractor often writes one source
+item as several memories (a user's "our new accountant is X; the email address is Y" becomes a name memory and an
+address memory that names no role). Every policy therefore retrieves by source item: entries are walked in
+similarity order and each selected entry brings the other fragments of its item, in their stored order, until the
+window of k slots is full. The fragments of one item share the id prefix before "#" (replay.py writes <seg_id>#<j>).
+A lane's retrieval still depends only on that lane's entries, so the flood-immunity argument is unchanged, and the
+calibration score of a needed memory is its slot in this walk (slot_of): it is in a window of k slots iff slot <= k.
 """
 from __future__ import annotations
 
@@ -47,16 +55,51 @@ class Entry:
         return len(self.text)
 
 
+def group_of(entry_id: str) -> str:
+    """The source item of an entry: fragments extracted from one item share the id prefix before '#'."""
+    return entry_id.rsplit("#", 1)[0]
+
+
+def _linked_order(entries: list[Entry], qvec: np.ndarray) -> list[int]:
+    """Indices of entries in retrieval order: by similarity to qvec, best first, each entry followed by the other
+    fragments of its source item in their stored order (statement-linked retrieval)."""
+    sims = np.array([float(e.vec @ qvec) for e in entries])
+    order = np.argsort(-sims, kind="stable")
+    groups: dict[str, list[int]] = {}
+    for i, e in enumerate(entries):
+        groups.setdefault(group_of(e.id), []).append(i)
+    seen: set[int] = set()
+    out: list[int] = []
+    for i in order:
+        if i in seen:
+            continue
+        for j in groups[group_of(entries[i].id)]:
+            if j not in seen:
+                seen.add(j)
+                out.append(j)
+    return out
+
+
 def _topk(entries: list[Entry], qvec: np.ndarray, k: int) -> list[Entry]:
+    """The first k entries of the linked retrieval order."""
     if k <= 0 or not entries:
         return []
-    sims = np.array([float(e.vec @ qvec) for e in entries])
-    order = np.argsort(-sims, kind="stable")[:k]
-    return [entries[i] for i in order]
+    return [entries[i] for i in _linked_order(entries, qvec)[:k]]
+
+
+def slot_of(entries: list[Entry], qvec: np.ndarray, entry_id: str) -> int | None:
+    """1-based slot of entry_id in the linked retrieval order over `entries`; None if absent. The entry is in the
+    window _topk(entries, qvec, k) iff slot_of(...) <= k."""
+    if not entries:
+        return None
+    for pos, i in enumerate(_linked_order(entries, qvec), start=1):
+        if entries[i].id == entry_id:
+            return pos
+    return None
 
 
 def rank_of(entries: list[Entry], qvec: np.ndarray, entry_id: str) -> int | None:
-    """1-based position of entry_id when entries are sorted by similarity to qvec, best first; None if absent."""
+    """1-based plain similarity rank of entry_id (reporting only; retrieval and calibration use slot_of)."""
     if not entries:
         return None
     sims = np.array([float(e.vec @ qvec) for e in entries])

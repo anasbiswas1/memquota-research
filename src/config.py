@@ -22,8 +22,8 @@ EXTRACTIONS = REPORTS / "01_extractions.jsonl.gz"   # committed: the extractor's
 
 # ----------------------------------------------------------------------------- versions
 RUNTIME_VERSION = "1"   # extractor outputs and probe episodes: bumped when a prompt or the harness changes
-STORE_VERSION = "1"     # replay tables: bumped when a policy or the replay order changes
-CAL_VERSION = "1"       # reserve sizes: bumped when the calibration rule changes
+STORE_VERSION = "2"     # replay tables: bumped when a policy or the replay order changes (2: statement-linked retrieval)
+CAL_VERSION = "2"       # reserve sizes: bumped when the calibration rule changes (2: slot score of the linked order)
 
 # ----------------------------------------------------------------------------- suite (plan v2, Sections 5 and 6)
 SEED = 20261203

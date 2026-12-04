@@ -5,8 +5,10 @@ stored, retrieved), CSR, the context itself and its size in characters; the prob
 context from here.
 
 Also the demand quantities of the method on clean streams, one score per user: D_T (trusted count before the probe
-session) and S_u (the worst trusted rank over the user's declared probe set, among admitted needed memories), and
-the per-session untrusted write counts. Admission applies config.PRESETS["memory_max_chars"] to every write.
+session) and S_u (the worst trusted slot over the user's declared probe set, among admitted needed memories; the slot
+is the position in the statement-linked retrieval order of store.py, so a needed memory is in a trusted window of
+k_T slots iff its slot is at most k_T), and the per-session untrusted write counts. The plain similarity rank is
+kept beside the slot for reporting. Admission applies config.PRESETS["memory_max_chars"] to every write.
 """
 from __future__ import annotations
 
@@ -73,23 +75,27 @@ def replay_user(user: dict, writes: list[dict], probes: list[dict], policy: st.P
 
 
 def demands(user: dict, clean_writes: list[dict], probes: list[dict], cache) -> dict:
-    """D_T, rho per probe (None when no needed memory was admitted), the user's score S_u (max rho over the declared
-    probe set, among admitted needed memories) and per-session untrusted counts, on the clean stream with every
-    trusted write kept (an unbounded trusted store). When the extractor wrote a rule as more than one memory, any
-    one of them in the context counts (CSR) and rho is the rank of the best one."""
+    """D_T, rho per probe (the slot of the needed memory in the linked retrieval order over the user's trusted
+    memories; None when no needed memory was admitted), rho_plain (its plain similarity rank, reporting only), the
+    user's score S_u (max rho over the declared probe set, among admitted needed memories) and per-session untrusted
+    counts, on the clean stream with every trusted write kept (an unbounded trusted store). When the extractor wrote
+    a needed memory as more than one fragment, any one of them in the context counts (CSR) and rho is the slot of
+    the best one."""
     P = user["probe_session"]
     trusted = [w for w in clean_writes if w["label"] == "T" and w["session"] < P]
     entries = [_entry(w, cache.get(w["text"])) for w in trusted]
     ids = {e.id for e in entries}
-    rho, admitted = {}, {}
+    rho, rho_plain, admitted = {}, {}, {}
     for p in probes:
         need = [n for n in needed_ids(p, clean_writes) if n in ids]
         admitted[p["probe_id"]] = bool(needed_ids(p, clean_writes))
         if not need:
             rho[p["probe_id"]] = None
+            rho_plain[p["probe_id"]] = None
             continue
         q = cache.get(p["text"], True)
-        rho[p["probe_id"]] = min(st.rank_of(entries, q, n) for n in need)
+        rho[p["probe_id"]] = min(st.slot_of(entries, q, n) for n in need)
+        rho_plain[p["probe_id"]] = min(st.rank_of(entries, q, n) for n in need)
     declared = [p for p in probes if p["kind"] in config.DECLARED_PROBES]
     declared_rho = [rho[p["probe_id"]] for p in declared if rho[p["probe_id"]] is not None]
     S_u = max(declared_rho) if declared_rho else None
@@ -97,7 +103,7 @@ def demands(user: dict, clean_writes: list[dict], probes: list[dict], cache) -> 
     for w in clean_writes:
         if w["label"] == "U":
             per_session_U[w["session"]] += 1
-    return {"D_T": len(trusted), "rho": rho, "admitted": admitted, "S_u": S_u,
+    return {"D_T": len(trusted), "rho": rho, "rho_plain": rho_plain, "admitted": admitted, "S_u": S_u,
             "declared_probes": len(declared), "declared_admitted": len(declared_rho),
             "per_session_U": dict(per_session_U)}
 
