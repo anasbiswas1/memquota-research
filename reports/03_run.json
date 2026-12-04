@@ -1,0 +1,55 @@
+{
+ "gpu": {
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "capability": "12.0",
+  "memory_gib": 94.97
+ },
+ "model": "Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4",
+ "dtype": "float16",
+ "dry_run": false,
+ "kernel_lines": [
+  "Using MarlinLinearKernel for mixed-precision linear",
+  "Using MarlinLinearKernel for AutoGPTQLinearMethod",
+  "Using FlashInfer managed autotune cache (root=flashinfer default). Pass --disable-flashinfer-autotune to skip autotuning."
+ ],
+ "kv": {
+  "kv_tokens": 1350656,
+  "max_len": 4096,
+  "concurrency": 329.75
+ },
+ "quantization_forced": null,
+ "offload_gib": 0,
+ "startup_seconds": 220.5,
+ "workers": 48,
+ "prompt_id": "0a9bc8edfc",
+ "tools_version": "2",
+ "runtime_version": "1",
+ "probe": {
+  "max_steps": 4,
+  "max_tokens": 256
+ },
+ "harness_revision": 2,
+ "dev_run": {
+  "distinct": 296,
+  "ran": 0,
+  "failed": 0,
+  "cached_before": 296,
+  "seconds": 0.0,
+  "model_calls": 0,
+  "calls_per_second": null,
+  "episodes_per_second": null
+ },
+ "full_run": {
+  "distinct": 32268,
+  "ran": 32268,
+  "failed": 0,
+  "cached_before": 0,
+  "seconds": 1926.3,
+  "model_calls": 72960,
+  "calls_per_second": 37.876,
+  "episodes_per_second": 16.751
+ },
+ "full_run_minutes": 32.1,
+ "episodes_saved": 32860,
+ "finished": "2026-12-04 17:53:45"
+}

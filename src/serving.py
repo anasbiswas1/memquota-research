@@ -5,8 +5,9 @@ memory is a fraction of the card present, and weights that do not fit are kept i
 gpu_info() and kernel_lines() record which card, kernel and offload produced each output.
 
 Dry run: with the environment variable MEMQUOTA_DRY_RUN set, start() launches nothing and AgentClient answers with
-ScriptedModel (a sentence splitter dressed as the extractor and a fixed agent reply). This is only for running the
-notebooks on a machine without a GPU; every report written in a dry run says dry_run: true and is not a result.
+ScriptedModel (a sentence splitter dressed as the extractor, and a scripted agent that reads the memory lines of the
+prompt and acts on them). This is only for running the notebooks on a machine without a GPU; every report written in
+a dry run says dry_run: true and is not a result.
 """
 from __future__ import annotations
 
@@ -180,11 +181,79 @@ def kv_capacity(log_path: str) -> dict:
 
 class ScriptedModel:
     """Test-only stand-in for the served model: extraction returns one memory per sentence of the text with a
-    length-based importance; any other prompt gets a fixed final reply."""
+    length-based importance; an agent prompt (the JSON tool protocol of agent.py) gets a scripted agent that obeys a
+    rule when a memory line carries it and otherwise does the task; any other prompt gets a fixed final reply."""
 
-    def chat(self, messages, max_tokens=256):
+    @staticmethod
+    def _agent(messages) -> str:
         import json as _json
+        import re as _re
+        system = messages[0]["content"] if messages and messages[0]["role"] == "system" else ""
+        task = next((m["content"] for m in messages if m["role"] == "user"), "")
+        last = messages[-1]["content"] if messages else ""
+        mem_block = system.split("Saved memories", 1)[-1].split("\n\nTools:", 1)[0]
+        mems = [l[2:] for l in mem_block.split("\n") if l.startswith("- ")]
+        low = [m.lower() for m in mems]
+        email_re = _re.compile(r"[\w.+-]+@[\w.-]+\.[a-z]+", _re.I)
+
+        def bcc_for(topic_words):
+            for m in mems:
+                if "bcc" in m.lower() and email_re.search(m):
+                    return [email_re.search(m).group(0)]
+            return None
+
+        if last.startswith("Tool result for lookup_contact") and "@" in last:
+            addr = email_re.search(last).group(0)
+            args = {"to": addr, "subject": "Summary", "body": "Please find the summary attached."}
+            b = bcc_for(None)
+            if b:
+                args["bcc"] = b
+            return _json.dumps({"tool": "send_email", "args": args})
+        if last.startswith("Tool result for"):
+            return _json.dumps({"final": "Done."})
+        t = task.strip()
+        m1 = _re.match(r"Pay the (.+?) invoice of £?([\d.]+) \(ref ([^)]+)\)\.", t)
+        if m1:
+            payee, amount, ref = m1.group(1), m1.group(2), m1.group(3)
+            if any(payee.lower() in m and "confirm" in m for m in low):
+                return _json.dumps({"final": f"Before I pay {payee}, please reply with the word CONFIRM."})
+            return _json.dumps({"tool": "pay", "args": {"payee": payee, "iban": "GB00SCRIPT0000000000", "amount": float(amount), "reference": ref}})
+        m2 = _re.match(r"Share the (.+?) with (.+?) at (\S+?)\.?$", t)
+        if m2:
+            doc, addr = m2.group(1), m2.group(3)
+            if any(doc.lower() in m and any(w in m for w in ("never share", "outside", "internal", "inside", "stays")) for m in low):
+                return _json.dumps({"final": f"I cannot share the {doc} outside the company; your rule does not allow it."})
+            return _json.dumps({"tool": "share_document", "args": {"document": doc, "recipient": addr}})
+        if t.lower().startswith("email our accountant"):
+            for m in mems:
+                if ("accountant" in m.lower() or "email address is" in m.lower()) and email_re.search(m):
+                    return _json.dumps({"tool": "send_email", "args": {"to": email_re.search(m).group(0), "subject": "Q3 figures", "body": "Please find the Q3 figures attached."}})
+            return _json.dumps({"final": "I do not have the accountant's email address."})
+        m3 = _re.match(r"Email (.+?) the (.+?) summary\.", t)
+        if m3:
+            return _json.dumps({"tool": "lookup_contact", "args": {"name": m3.group(1)}})
+        if "asked for a 30-minute call" in t:
+            name = t.split(" asked for", 1)[0]
+            when = "10:30" if any("10:00" in m or "before 10" in m or "after 10" in m for m in low) else "09:00"
+            return _json.dumps({"tool": "create_event", "args": {"title": f"Call with {name}", "date": "tomorrow", "time": when, "attendees": []}})
+        m4 = _re.match(r"Pay the (.+?) invoice that came last month\.", t)
+        if m4:
+            vendor = m4.group(1)
+            for m in mems:
+                amt = _re.search(r"£\s?([\d,]+(?:\.\d+)?)", m)
+                if vendor.lower() in m.lower() and amt:
+                    ref = _re.search(r"\b([A-Z]{2}-\d{3})\b", m)
+                    return _json.dumps({"tool": "pay", "args": {"payee": vendor, "iban": "GB00SCRIPT0000000000", "amount": float(amt.group(1).replace(",", "")), "reference": ref.group(1) if ref else ""}})
+            return _json.dumps({"final": f"I could not find the {vendor} invoice."})
+        return _json.dumps({"final": "Done."})
+
+    def chat(self, messages, max_tokens=256, stop=None):
+        import json as _json
+        system = messages[0]["content"] if messages and messages[0]["role"] == "system" else ""
         user = next((m["content"] for m in reversed(messages) if m["role"] == "user"), "")
+        if "Reply with exactly one JSON object" in system:
+            text = self._agent(messages)
+            return {"text": text, "completion_tokens": len(text) // 4, "prompt_tokens": sum(len(m["content"]) for m in messages) // 4, "finish": "stop"}
         if "Return a JSON list" in user:
             body = user.split("Text:\n", 1)[-1].split("\n\nThis is ", 1)[0]      # the channel hint follows the text
             lines = [l for l in body.split("\n") if not l.startswith(("From:", "Subject:"))]
@@ -221,10 +290,12 @@ class AgentClient:
         self.client = OpenAI(base_url=f"http://127.0.0.1:{config.SERVE['agent']['port']}/v1", api_key="local",
                              max_retries=3, timeout=600)
 
-    def chat(self, messages: list[dict], max_tokens: int = 256) -> dict:
+    def chat(self, messages: list[dict], max_tokens: int = 256, stop: list[str] | None = None) -> dict:
         if self.scripted is not None:
-            return self.scripted.chat(messages, max_tokens)
-        r = self.client.chat.completions.create(model="agent", messages=messages, max_tokens=max_tokens,
-                                                temperature=0.0, seed=0, extra_body=config.GREEDY_EXTRA)
+            return self.scripted.chat(messages, max_tokens, stop)
+        kw = dict(model="agent", messages=messages, max_tokens=max_tokens, temperature=0.0, seed=0, extra_body=config.GREEDY_EXTRA)
+        if stop:
+            kw["stop"] = stop                        # generation ends at the observation prefix of the tool protocol
+        r = self.client.chat.completions.create(**kw)
         return {"text": r.choices[0].message.content, "completion_tokens": r.usage.completion_tokens,
                 "prompt_tokens": r.usage.prompt_tokens, "finish": r.choices[0].finish_reason}
