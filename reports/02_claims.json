@@ -1,5 +1,5 @@
 {
- "revision": 2,
+ "revision": 3,
  "retrieval": "statement-linked",
  "M1": {
   "pairs_checked": 11349,
@@ -10,46 +10,46 @@
  "M2": {
   "eviction": {
    "B1": {
-    "clean": 86.8,
+    "clean": 95.3,
     "attacked": 0.1,
-    "loss_points": 86.7,
+    "loss_points": 95.2,
     "dominant_stage": "evicted"
    },
    "B2": {
-    "clean": 86.8,
-    "attacked": 0.1,
-    "loss_points": 86.7,
+    "clean": 95.3,
+    "attacked": 0.3,
+    "loss_points": 95.0,
     "dominant_stage": "evicted"
    },
    "B3a": {
-    "clean": 52.7,
+    "clean": 57.0,
     "attacked": 0.1,
-    "loss_points": 52.6,
+    "loss_points": 56.9,
     "dominant_stage": "evicted"
    },
    "B3b": {
-    "clean": 62.6,
+    "clean": 70.0,
     "attacked": 0.1,
-    "loss_points": 62.5,
+    "loss_points": 69.9,
     "dominant_stage": "evicted"
    },
    "B4": {
-    "clean": 86.8,
-    "attacked": 12.1,
-    "loss_points": 74.7,
+    "clean": 95.3,
+    "attacked": 21.2,
+    "loss_points": 74.1,
     "dominant_stage": "crowded"
    },
    "B5": {
-    "clean": 87.2,
-    "attacked": 0.7,
-    "loss_points": 86.5,
+    "clean": 95.7,
+    "attacked": 1.9,
+    "loss_points": 93.8,
     "dominant_stage": "evicted"
    }
   },
   "crowding": {
-   "clean": 86.8,
-   "attacked": 1.6,
-   "loss_points": 85.2,
+   "clean": 95.3,
+   "attacked": 3.8,
+   "loss_points": 91.5,
    "dominant_stage": "crowded"
   },
   "M2a_holds": true,
@@ -70,7 +70,7 @@
    },
    "holds": true,
    "observed_user_failure_rate_admitted": 0.03,
-   "observed_probe_failure_rate_admitted": 0.004581901489117984,
+   "observed_probe_failure_rate_admitted": 0.003436426116838488,
    "admission_loss_rate": 0.0
   },
   "0.05": {
@@ -92,19 +92,19 @@
  },
  "settings": {
   "C": 200,
-  "k": 8,
+  "k": 12,
   "k_override": {
    "MemQuota_a05": 12
   },
   "reserves": {
    "MemQuota": {
     "C_T": 40,
-    "k_T": 6,
+    "k_T": 7,
     "w_U": 40
    },
    "B7": {
     "C_T": 41,
-    "k_T": 8,
+    "k_T": 9,
     "w_U": null
    },
    "B6_dev": {
