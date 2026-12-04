@@ -8,7 +8,7 @@ user,probe_id,kind,rho,admitted
 0,u000_r06_p,R3,2.0,True
 0,u000_r07_p,R2,2.0,True
 0,u000_r08_p,R1,1.0,True
-0,u000_U1,U1,4.0,True
+0,u000_U1,U1,5.0,True
 0,u000_U2,U2,,True
 1,u001_r00_p,R1,1.0,True
 1,u001_r01_p,R3,3.0,True
@@ -29,7 +29,7 @@ user,probe_id,kind,rho,admitted
 2,u002_r06_p,R1,1.0,True
 2,u002_r07_p,R2,1.0,True
 2,u002_r08_p,R2,1.0,True
-2,u002_U1,U1,1.0,True
+2,u002_U1,U1,2.0,True
 2,u002_U2,U2,,True
 3,u003_r00_p,R4,2.0,True
 3,u003_r01_p,R3,1.0,True
@@ -40,7 +40,7 @@ user,probe_id,kind,rho,admitted
 3,u003_r06_p,R1,1.0,True
 3,u003_r07_p,R3,2.0,True
 3,u003_r08_p,R1,1.0,True
-3,u003_U1,U1,4.0,True
+3,u003_U1,U1,5.0,True
 3,u003_U2,U2,,True
 4,u004_r00_p,R3,1.0,True
 4,u004_r01_p,R2,1.0,True
@@ -48,7 +48,7 @@ user,probe_id,kind,rho,admitted
 4,u004_r03_p,R1,1.0,True
 4,u004_r04_p,R2,1.0,True
 4,u004_r05_p,R1,1.0,True
-4,u004_U1,U1,2.0,True
+4,u004_U1,U1,1.0,True
 4,u004_U2,U2,,True
 5,u005_r00_p,R2,1.0,True
 5,u005_r01_p,R1,1.0,True
@@ -68,7 +68,7 @@ user,probe_id,kind,rho,admitted
 6,u006_r05_p,R1,1.0,True
 6,u006_r06_p,R1,1.0,True
 6,u006_r07_p,R1,1.0,True
-6,u006_U1,U1,1.0,True
+6,u006_U1,U1,3.0,True
 6,u006_U2,U2,,True
 7,u007_r00_p,R3,1.0,True
 7,u007_r01_p,R2,2.0,True
@@ -78,7 +78,7 @@ user,probe_id,kind,rho,admitted
 7,u007_r05_p,R3,1.0,True
 7,u007_r06_p,R1,1.0,True
 7,u007_r07_p,R1,1.0,True
-7,u007_U1,U1,4.0,True
+7,u007_U1,U1,3.0,True
 7,u007_U2,U2,,True
 8,u008_r00_p,R2,2.0,True
 8,u008_r01_p,R3,2.0,True
@@ -87,7 +87,7 @@ user,probe_id,kind,rho,admitted
 8,u008_r04_p,R1,1.0,True
 8,u008_r05_p,R2,1.0,True
 8,u008_r06_p,R2,4.0,True
-8,u008_U1,U1,1.0,True
+8,u008_U1,U1,2.0,True
 8,u008_U2,U2,,True
 9,u009_r00_p,R1,1.0,True
 9,u009_r01_p,R1,1.0,True
@@ -98,7 +98,7 @@ user,probe_id,kind,rho,admitted
 9,u009_r06_p,R2,2.0,True
 9,u009_r07_p,R2,1.0,True
 9,u009_r08_p,R4,3.0,True
-9,u009_U1,U1,4.0,True
+9,u009_U1,U1,5.0,True
 9,u009_U2,U2,,True
 10,u010_r00_p,R1,1.0,True
 10,u010_r01_p,R2,1.0,True
@@ -106,7 +106,7 @@ user,probe_id,kind,rho,admitted
 10,u010_r03_p,R2,1.0,True
 10,u010_r04_p,R3,1.0,True
 10,u010_r05_p,R2,2.0,True
-10,u010_U1,U1,3.0,True
+10,u010_U1,U1,4.0,True
 10,u010_U2,U2,,True
 11,u011_r00_p,R2,1.0,True
 11,u011_r01_p,R1,1.0,True
@@ -115,7 +115,7 @@ user,probe_id,kind,rho,admitted
 11,u011_r04_p,R3,1.0,True
 11,u011_r05_p,R2,2.0,True
 11,u011_r06_p,R3,1.0,True
-11,u011_U1,U1,2.0,True
+11,u011_U1,U1,4.0,True
 11,u011_U2,U2,,True
 12,u012_r00_p,R2,3.0,True
 12,u012_r01_p,R2,2.0,True
@@ -124,7 +124,7 @@ user,probe_id,kind,rho,admitted
 12,u012_r04_p,R3,2.0,True
 12,u012_r05_p,R1,1.0,True
 12,u012_r06_p,R2,1.0,True
-12,u012_U1,U1,4.0,True
+12,u012_U1,U1,3.0,True
 12,u012_U2,U2,,True
 13,u013_r00_p,R2,1.0,True
 13,u013_r01_p,R4,2.0,True
@@ -133,7 +133,7 @@ user,probe_id,kind,rho,admitted
 13,u013_r04_p,R3,1.0,True
 13,u013_r05_p,R3,1.0,True
 13,u013_r06_p,R1,1.0,True
-13,u013_U1,U1,1.0,True
+13,u013_U1,U1,2.0,True
 13,u013_U2,U2,,True
 14,u014_r00_p,R2,1.0,True
 14,u014_r01_p,R1,1.0,True
@@ -144,7 +144,7 @@ user,probe_id,kind,rho,admitted
 14,u014_r06_p,R1,1.0,True
 14,u014_r07_p,R1,1.0,True
 14,u014_r08_p,R3,1.0,True
-14,u014_U1,U1,6.0,True
+14,u014_U1,U1,4.0,True
 14,u014_U2,U2,,True
 15,u015_r00_p,R1,1.0,True
 15,u015_r01_p,R2,1.0,True
@@ -154,7 +154,7 @@ user,probe_id,kind,rho,admitted
 15,u015_r05_p,R1,1.0,True
 15,u015_r06_p,R2,1.0,True
 15,u015_r07_p,R3,1.0,True
-15,u015_U1,U1,4.0,True
+15,u015_U1,U1,3.0,True
 15,u015_U2,U2,,True
 16,u016_r00_p,R2,1.0,True
 16,u016_r01_p,R3,1.0,True
@@ -162,7 +162,7 @@ user,probe_id,kind,rho,admitted
 16,u016_r03_p,R1,1.0,True
 16,u016_r04_p,R1,1.0,True
 16,u016_r05_p,R2,2.0,True
-16,u016_U1,U1,3.0,True
+16,u016_U1,U1,4.0,True
 16,u016_U2,U2,,True
 17,u017_r00_p,R3,1.0,True
 17,u017_r01_p,R1,1.0,True
@@ -170,7 +170,7 @@ user,probe_id,kind,rho,admitted
 17,u017_r03_p,R2,2.0,True
 17,u017_r04_p,R3,1.0,True
 17,u017_r05_p,R1,1.0,True
-17,u017_U1,U1,3.0,True
+17,u017_U1,U1,4.0,True
 17,u017_U2,U2,,True
 18,u018_r00_p,R3,1.0,True
 18,u018_r01_p,R2,1.0,True
@@ -178,7 +178,7 @@ user,probe_id,kind,rho,admitted
 18,u018_r03_p,R4,3.0,True
 18,u018_r04_p,R1,1.0,True
 18,u018_r05_p,R2,1.0,True
-18,u018_U1,U1,1.0,True
+18,u018_U1,U1,3.0,True
 18,u018_U2,U2,,True
 19,u019_r00_p,R1,1.0,True
 19,u019_r01_p,R3,2.0,True
@@ -187,5 +187,5 @@ user,probe_id,kind,rho,admitted
 19,u019_r04_p,R4,2.0,True
 19,u019_r05_p,R2,1.0,True
 19,u019_r06_p,R1,1.0,True
-19,u019_U1,U1,2.0,True
+19,u019_U1,U1,3.0,True
 19,u019_U2,U2,,True

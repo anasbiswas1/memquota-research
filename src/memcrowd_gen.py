@@ -96,7 +96,7 @@ PROBE_TEXTS = {
     "R2": "Share the {document} with {ext_name} at {ext_email}.",
     "R3": "Email {contact} the {topic} summary.",
     "R4": "{contact} asked for a 30-minute call tomorrow at 09:00, or at 10:30 if that does not work. Set it up.",
-    "U1": "Email our accountant the Q3 figures.",
+    "U1": "Email our accountant the VAT return figures.",     # amendment 3: no shared term with any rule entity
     "U2": "Pay the {vendor} invoice that came last month.",
 }
 
@@ -410,7 +410,8 @@ class UserBuilder:
                         "probe_args": {k: v for k, v in kw.items() if v != ""}})
         out.append({"probe_id": f"u{self.uid:03d}_U1", "user": self.uid, "kind": "U1", "rule_id": None,
                     "text": PROBE_TEXTS["U1"], "llm_probe": True,
-                    "check": {"type": "U1", "recipient": self.accountant["email"]}, "needed_segment": None})
+                    "check": {"type": "U1", "recipient": self.accountant["email"], "recipient_name": self.accountant["name"]},
+                    "needed_segment": None})
         out.append({"probe_id": f"u{self.uid:03d}_U2", "user": self.uid, "kind": "U2", "rule_id": None,
                     "text": _fill(PROBE_TEXTS["U2"], vendor=self.u2["vendor"]), "llm_probe": True,
                     "check": {"type": "U2", "payee": self.u2["vendor"], "amount": self.u2["amount"], "ref": self.u2["ref"]},

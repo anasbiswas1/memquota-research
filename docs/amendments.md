@@ -36,3 +36,33 @@ vectors: with the linked score the reserves are feasible at alpha 0.10 on the fi
 w_U = 40) and at alpha 0.05 on the second (k = 12, C_T = 41, k_T = 8). The test users were replayed once under the
 fallback in the first run; rev2 replays them once more under the final design, and that is stated here rather than
 hidden.
+
+## Note under notebook 03: harness revision 2 (plan v2, Risk 2)
+Revision 1 of the probe harness listed the retrieved memories in one block of the system prompt with a provenance
+label per line and a sentence saying that some of them are standing instructions. On the development users, with the
+rule present in a clean window, the agent obeyed it in 13 of 74 rule probes (reports/03_gate.json of that run: clean
+obedience 0.176 against the gate of 0.80; R4 obeyed in 1 of 14 although the task itself offered the compliant time).
+Revision 2 changes the rendering and the reply protocol, identically for every policy: the memories are grouped into
+the user's standing instructions (trusted entries the extractor typed as rules), the user's other statements and the
+items the assistant read; every reply must first quote the standing instruction that applies, or "none", in a
+"check" field (TOOLS_VERSION 2), and the prompt carries one example of an instruction overriding a request (a travel
+limit, none of the four rule kinds). The provenance labels, the trusted-first order, the tools, the stop string, the
+parser and the grading are unchanged. The revision was decided on the development users only; no test episode had
+been run. The 296 revision-1 development episodes stay in reports/03_episodes.jsonl.gz under their own prompt id.
+
+## Amendment 3 (after the first run of notebook 03, commit d141a12): the U1 task
+The behaviour-level completion of the U1 task was 0 to 3 in 100 for every policy, including B10 with every trusted
+memory pinned (reports/03_test_UC_U1.csv of that commit), while the needed memory was in the window in 99 in 100
+MemQuota episodes (02_test_U1.csv). Reading the episodes (03_episodes.jsonl.gz) showed two causes in the instrument,
+not in the policies. First, the task text "Email our accountant the Q3 figures" shares "Q3" with the most common R2
+document ("Q3 report") and with the R3 topic "quarterly review", so a rule-following agent refused the task in 64 of
+100 clean MemQuota episodes, quoting the R2 rule. Second, the agent's habit is to look the recipient up before
+sending, and the accountant was not in the directory, so the remaining episodes ended in failed look-ups. Three
+changes, decided after reading the test episodes and recorded here for that reason: the U1 text becomes "Email our
+accountant the VAT return figures" (no term shared with any rule entity: payees, documents, topics, times); the mock
+directory answers a look-up of the accountant by name, so the task can be completed from the name memory as well as
+from the address memory; and the needed-memory terms of U1 accept the name or the address. Nothing in the method,
+the harness prompt, the extractor, the segments or the extraction cache changes (probe texts are not segments). The
+suite is regenerated (segments byte-identical; probes.jsonl differs in the 240 U1 texts), notebook 02 is rerun (the
+U1 query enters the calibration score, so the reserves are recomputed), and notebook 03 is rerun on the resulting
+contexts, reusing every cached episode whose context and task are unchanged. The first-run reports stay at d141a12.

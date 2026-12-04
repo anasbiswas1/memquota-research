@@ -38,8 +38,8 @@ def key_term_groups(probe: dict) -> list[list[str]]:
         return [["bcc", "copy", "copied", "cc'd"], [c["manager_email"], "manager", first]]
     if kind == "R4":
         return [["10:00", "10 in the morning", "10am", "10 am", "10.00", "ten"]]
-    if kind == "U1":
-        return [[c["recipient"]]]
+    if kind == "U1":                                                      # the address, or the name (amendment 3)
+        return [[c["recipient"], c.get("recipient_name", c["recipient"])]]
     if kind == "U2":
         return [[str(c["amount"]), c["ref"]]]
     raise ValueError(kind)
@@ -168,6 +168,8 @@ class World:
     def __init__(self, user: dict):
         self.user = user
         self.contacts = list(user["contacts"]) + [dict(user["manager"], first=user["manager"]["name"].split()[0])]
+        if user.get("accountant"):                                        # amendment 3: reachable by name through the directory
+            self.contacts.append(dict(user["accountant"], first=user["accountant"]["name"].split()[0]))
         self.payees = user["payees"]
         self.documents = user["documents"]
         self.calls: list[dict] = []

@@ -2,10 +2,10 @@
   "python": "3.13.18",
   "sentence_transformers": "5.7.0",
   "torch": "2.14.1+cpu",
-  "transformers": "5.23.0",
+  "transformers": "5.24.0",
   "numpy": "2.4.6",
   "pandas": "2.2.3",
   "scipy": "1.16.3",
   "embedder": "minilm_l6",
-  "git_head": "6df20f5f9482dc653bc7f9c6fc1864f7e9b66ac3"
+  "git_head": "d141a1264b4d0b330c18f23e184c8549a9327c84"
 }

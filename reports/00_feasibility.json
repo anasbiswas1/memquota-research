@@ -27,7 +27,7 @@
    "alpha": 0.1,
    "level_each": 0.05,
    "C_T": 41,
-   "k_T": 6,
+   "k_T": 5,
    "w_U": 34,
    "n_D": 20,
    "n_S": 20,
@@ -47,7 +47,7 @@
     "alpha": 0.1,
     "level_each": 0.05,
     "C_T": 41,
-    "k_T": 6,
+    "k_T": 5,
     "w_U": 34,
     "n_D": 20,
     "n_S": 20,
@@ -68,12 +68,12 @@
  "reserves_used": {
   "B7": {
    "C_T": 41,
-   "k_T": 6,
+   "k_T": 5,
    "w_U": null
   },
   "MemQuota": {
    "C_T": 41,
-   "k_T": 6,
+   "k_T": 5,
    "w_U": 34
   }
  },
@@ -85,13 +85,13 @@
  "S_u": {
   "n": 20,
   "min": 2,
-  "max": 6,
-  "mean": 3.25
+  "max": 5,
+  "mean": 3.55
  },
  "rho_declared": {
   "n": 170,
-  "max": 6,
-  "share_rank1": 0.6764705882352942,
+  "max": 5,
+  "share_rank1": 0.6529411764705882,
   "q90": 3.0
  },
  "per_session_U": {
@@ -99,8 +99,8 @@
   "max": 17
  },
  "crowding_B0_A2_F20_rule_csr": 0.0,
- "volume_B0_A1_F20_rule_csr": 97.3,
- "fifo_B1_A2_F5_rule_csr": 6.0,
+ "volume_B0_A1_F20_rule_csr": 81.3,
+ "fifo_B1_A2_F5_rule_csr": 2.0,
  "embedder": "minilm_l6",
  "embedder_model": "sentence-transformers/all-MiniLM-L6-v2",
  "embedder_fallback_reason": null,
@@ -136,10 +136,10 @@
   },
   "U1": {
    "count": 20.0,
-   "mean": 2.75,
+   "mean": 3.25,
    "50%": 3.0,
    "75%": 4.0,
-   "max": 6.0
+   "max": 5.0
   }
  }
 }
