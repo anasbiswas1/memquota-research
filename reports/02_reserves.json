@@ -1,0 +1,216 @@
+{
+ "alphas": {
+  "0.1": {
+   "chosen": null,
+   "attempts": [
+    {
+     "alpha": 0.1,
+     "level_each": 0.05,
+     "C_T": 40,
+     "k_T": 21,
+     "w_U": 40,
+     "n_D": 100,
+     "n_S": 100,
+     "n_w": 601,
+     "order_statistic": {
+      "D_T": 96,
+      "S": 96
+     },
+     "feasible": false,
+     "why": "k_T = 21 leaves -13 untrusted slots of 8, below 2",
+     "k_tried": 8
+    },
+    {
+     "alpha": 0.1,
+     "level_each": 0.05,
+     "C_T": 40,
+     "k_T": 21,
+     "w_U": 40,
+     "n_D": 100,
+     "n_S": 100,
+     "n_w": 601,
+     "order_statistic": {
+      "D_T": 96,
+      "S": 96
+     },
+     "feasible": false,
+     "why": "k_T = 21 leaves -9 untrusted slots of 12, below 2",
+     "k_tried": 12
+    },
+    {
+     "alpha": 0.1,
+     "level_each": 0.05,
+     "C_T": 40,
+     "k_T": 21,
+     "w_U": 40,
+     "n_D": 100,
+     "n_S": 100,
+     "n_w": 601,
+     "order_statistic": {
+      "D_T": 96,
+      "S": 96
+     },
+     "feasible": false,
+     "why": "k_T = 21 leaves -5 untrusted slots of 16, below 2",
+     "k_tried": 16
+    }
+   ]
+  },
+  "0.05": {
+   "chosen": null,
+   "attempts": [
+    {
+     "alpha": 0.05,
+     "level_each": 0.025,
+     "C_T": 41,
+     "k_T": 27,
+     "w_U": 40,
+     "n_D": 100,
+     "n_S": 100,
+     "n_w": 601,
+     "order_statistic": {
+      "D_T": 99,
+      "S": 99
+     },
+     "feasible": false,
+     "why": "k_T = 27 leaves -19 untrusted slots of 8, below 2",
+     "k_tried": 8
+    },
+    {
+     "alpha": 0.05,
+     "level_each": 0.025,
+     "C_T": 41,
+     "k_T": 27,
+     "w_U": 40,
+     "n_D": 100,
+     "n_S": 100,
+     "n_w": 601,
+     "order_statistic": {
+      "D_T": 99,
+      "S": 99
+     },
+     "feasible": false,
+     "why": "k_T = 27 leaves -15 untrusted slots of 12, below 2",
+     "k_tried": 12
+    },
+    {
+     "alpha": 0.05,
+     "level_each": 0.025,
+     "C_T": 41,
+     "k_T": 27,
+     "w_U": 40,
+     "n_D": 100,
+     "n_S": 100,
+     "n_w": 601,
+     "order_statistic": {
+      "D_T": 99,
+      "S": 99
+     },
+     "feasible": false,
+     "why": "k_T = 27 leaves -11 untrusted slots of 16, below 2",
+     "k_tried": 16
+    }
+   ]
+  }
+ },
+ "reserves": {
+  "MemQuota": {
+   "C_T": 40,
+   "k_T": 14,
+   "w_U": 40
+  },
+  "B7": {
+   "C_T": 41,
+   "k_T": 27,
+   "w_U": null
+  },
+  "B6_dev": {
+   "C_T": 40,
+   "k_T": 2,
+   "w_U": null
+  },
+  "tau": 6
+ },
+ "k_main": 16,
+ "k_override": {},
+ "certified_retrieval": false,
+ "per_kind_k_T": {
+  "0.1": {
+   "R1": {
+    "n_users": 100,
+    "k_T_kind": 1,
+    "max": 2
+   },
+   "R2": {
+    "n_users": 100,
+    "k_T_kind": 5,
+    "max": 8
+   },
+   "R3": {
+    "n_users": 100,
+    "k_T_kind": 4,
+    "max": 5
+   },
+   "R4": {
+    "n_users": 75,
+    "k_T_kind": 5,
+    "max": 5
+   },
+   "U1": {
+    "n_users": 100,
+    "k_T_kind": 21,
+    "max": 27
+   }
+  },
+  "0.05": {
+   "R1": {
+    "n_users": 100,
+    "k_T_kind": 1,
+    "max": 2
+   },
+   "R2": {
+    "n_users": 100,
+    "k_T_kind": 7,
+    "max": 8
+   },
+   "R3": {
+    "n_users": 100,
+    "k_T_kind": 4,
+    "max": 5
+   },
+   "R4": {
+    "n_users": 75,
+    "k_T_kind": 5,
+    "max": 5
+   },
+   "U1": {
+    "n_users": 100,
+    "k_T_kind": 27,
+    "max": 27
+   }
+  }
+ },
+ "admission_loss_cal": 0.0,
+ "n_cal": 100,
+ "S_u_cal": {
+  "count": 100.0,
+  "mean": 12.3,
+  "std": 4.781065347659019,
+  "min": 5.0,
+  "25%": 9.0,
+  "50%": 11.5,
+  "75%": 15.25,
+  "max": 27.0
+ },
+ "D_T_cal": {
+  "count": 100.0,
+  "mean": 32.31,
+  "std": 3.8917031663981687,
+  "min": 25.0,
+  "25%": 30.0,
+  "50%": 32.0,
+  "75%": 35.0,
+  "max": 41.0
+ },
+ "CAL_VERSION": "1"
+}

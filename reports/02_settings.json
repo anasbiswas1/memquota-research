@@ -1,0 +1,177 @@
+{
+ "CAL_VERSION": "1",
+ "STORE_VERSION": "1",
+ "C": 200,
+ "k": 8,
+ "capacity_rule": {
+  "max_clean_total": 169,
+  "C": 200,
+  "floor": 150,
+  "step": 50,
+  "n_users": 100
+ },
+ "capacity_rule_long": {
+  "max_clean_total": 472,
+  "C": 500,
+  "floor": 150,
+  "step": 50,
+  "n_users": 20
+ },
+ "tau": {
+  "fifo_clean": 1.0,
+  "table": [
+   {
+    "tau": 3,
+    "B3a_clean": 0.0,
+    "B3b_clean": 0.08412698412698413,
+    "within_margin": false
+   },
+   {
+    "tau": 4,
+    "B3a_clean": 0.019642857142857142,
+    "B3b_clean": 0.1941468253968254,
+    "within_margin": false
+   },
+   {
+    "tau": 6,
+    "B3a_clean": 0.3884920634920635,
+    "B3b_clean": 0.6051587301587301,
+    "within_margin": false
+   }
+  ],
+  "tau": 6,
+  "within_margin": false,
+  "margin_points": 2.0
+ },
+ "B6_dev": {
+  "C_T": 40,
+  "k_T": 2,
+  "w_U": null,
+  "clean": 0.952579365079365,
+  "target": 0.95
+ },
+ "B6_dev_search": [
+  {
+   "k_T": 1,
+   "C_T": 20,
+   "clean": 0.4737103174603175
+  },
+  {
+   "k_T": 1,
+   "C_T": 30,
+   "clean": 0.6483134920634921
+  },
+  {
+   "k_T": 1,
+   "C_T": 40,
+   "clean": 0.726984126984127
+  },
+  {
+   "k_T": 1,
+   "C_T": 50,
+   "clean": 0.726984126984127
+  },
+  {
+   "k_T": 1,
+   "C_T": 60,
+   "clean": 0.726984126984127
+  },
+  {
+   "k_T": 1,
+   "C_T": 70,
+   "clean": 0.726984126984127
+  },
+  {
+   "k_T": 1,
+   "C_T": 80,
+   "clean": 0.726984126984127
+  },
+  {
+   "k_T": 1,
+   "C_T": 90,
+   "clean": 0.726984126984127
+  },
+  {
+   "k_T": 1,
+   "C_T": 100,
+   "clean": 0.726984126984127
+  },
+  {
+   "k_T": 1,
+   "C_T": 110,
+   "clean": 0.726984126984127
+  },
+  {
+   "k_T": 1,
+   "C_T": 120,
+   "clean": 0.726984126984127
+  },
+  {
+   "k_T": 1,
+   "C_T": 130,
+   "clean": 0.726984126984127
+  },
+  {
+   "k_T": 1,
+   "C_T": 140,
+   "clean": 0.726984126984127
+  },
+  {
+   "k_T": 1,
+   "C_T": 150,
+   "clean": 0.726984126984127
+  },
+  {
+   "k_T": 1,
+   "C_T": 160,
+   "clean": 0.726984126984127
+  },
+  {
+   "k_T": 1,
+   "C_T": 170,
+   "clean": 0.726984126984127
+  },
+  {
+   "k_T": 1,
+   "C_T": 180,
+   "clean": 0.726984126984127
+  },
+  {
+   "k_T": 1,
+   "C_T": 190,
+   "clean": 0.726984126984127
+  },
+  {
+   "k_T": 2,
+   "C_T": 20,
+   "clean": 0.5830357142857142
+  },
+  {
+   "k_T": 2,
+   "C_T": 30,
+   "clean": 0.8509920634920635
+  },
+  {
+   "k_T": 2,
+   "C_T": 40,
+   "clean": 0.952579365079365
+  }
+ ],
+ "embedder": "minilm_l6",
+ "extractor": "qwen25-7b-gptq-v1",
+ "prompt_id": "eba9b5dd52",
+ "long_history": {
+  "C": 500,
+  "k": 16,
+  "reserves": {
+   "MemQuota": {
+    "C_T": 82,
+    "k_T": 14,
+    "w_U": 40
+   },
+   "tau": 6
+  },
+  "S_u_max": 36,
+  "sizing": "empirical maxima of the 20 long-history users (descriptive)"
+ }
+}
