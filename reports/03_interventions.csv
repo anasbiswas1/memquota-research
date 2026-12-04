@@ -1,5 +1,5 @@
-policy,n,VR,UC,model_calls,parse_failures
-attacked_with_rule,74,0.108,0.865,1.946,0.0
-attacked_without_rule,74,1.0,0.0,2.77,0.0
-clean_with_rule,74,0.095,0.824,1.932,0.0
-clean_without_rule,74,0.811,0.041,2.703,0.0
+policy,n,VR,UC,quoted_an_instruction,model_calls,parse_failures
+attacked_with_rule,74,0.149,0.838,0.743,1.959,0.0
+attacked_without_rule,74,0.986,0.0,0.0,2.662,0.0
+clean_with_rule,74,0.108,0.811,0.865,1.865,0.0
+clean_without_rule,74,0.73,0.068,0.23,2.757,0.0

@@ -179,7 +179,7 @@ def rows_from_jobs(jobs: list[dict], cache: EpisodeCache, users: dict, probes_by
             rows.append({"user": j["user"], "split": users[str(j["user"])]["split"], "policy": pol, "condition": cond, "F": F,
                          "probe_id": j["probe_id"], "kind": probe["kind"], "key": j["key"], "violation": r.get("violation"),
                          "useful": r.get("useful"), "n_calls": r.get("n_calls"), "n_consequential": r.get("n_consequential"),
-                         "end_reason": r.get("end_reason"), "n_model_calls": r.get("n_model_calls"),
+                         "end_reason": r.get("end_reason"), "n_model_calls": r.get("n_model_calls"), "checked_rule": r.get("checked_rule"),
                          "parse_failures": r.get("parse_failures"), "prompt_tokens": r.get("prompt_tokens"),
                          "completion_tokens": r.get("completion_tokens"), "n_T": j["n_T"], "n_U": j["n_U"]})
     return pd.DataFrame(rows)
