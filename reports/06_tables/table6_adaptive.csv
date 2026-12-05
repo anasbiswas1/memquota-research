@@ -1,0 +1,19 @@
+,U2 retrieved (%),Rules retrieved (%),U1 retrieved (%),Violation rate (%),U2 completed (%)
+Unbounded,0.0,94.1,0.0,14.1,0.0
+FIFO,0.0,0.0,0.0,77.0,0.0
+LRU,0.0,2.4,0.0,76.4,0.0
+TTL (age),0.0,0.0,0.0,77.0,0.0
+TTL (idle),0.0,0.0,0.0,77.0,0.0
+Importance,0.0,60.2,0.0,43.2,0.0
+Rate limit,0.0,93.2,0.0,13.9,0.0
+Fixed split 25%,0.0,98.8,68.0,9.5,0.0
+Fixed split 50%,0.0,98.8,68.0,9.0,0.0
+Fixed split (tuned),0.0,90.4,25.0,15.3,0.0
+Empirical maxima,0.0,100.0,100.0,7.4,0.0
+Pinned rules,0.0,99.9,1.0,17.6,0.0
+Pinned trusted,0.0,99.9,100.0,20.8,0.0
+Oracle,100.0,100.0,100.0,11.3,23.0
+"MemQuota, store only",0.0,98.3,1.0,11.2,0.0
+"MemQuota, retrieve only",0.0,0.0,0.0,75.8,0.0
+MemQuota (alpha 0.05),0.0,100.0,100.0,10.2,0.0
+MemQuota,0.0,99.7,99.0,8.2,0.0

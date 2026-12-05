@@ -1,0 +1,5 @@
+Retriever,alpha,k,C_T,k_T,w_U,Order statistic (of 100),Test users beyond a reserve,Rate (%),Nominal (%)
+MiniLM-L6 (main),0.1,12,40,7,40,96,3 of 100,3.0,10.0
+MiniLM-L6 (main),0.05,12,41,8,40,99,0 of 100,0.0,5.0
+bge-base-v1.5,0.1,12,40,8,40,96,4 of 100,4.0,10.0
+bge-base-v1.5,0.05,12,41,10,40,99,1 of 100,1.0,5.0

@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Reserves, order statistics and test coverage for both retrievers.}
+\label{tab:reserves}
+\small
+\begin{tabular}{llrrrrrrrr}
+\toprule
+ &  & k & C\_T & k\_T & w\_U & Order statistic (of 100) & Test users beyond a reserve & Rate (\%) & Nominal (\%) \\
+Retriever & alpha &  &  &  &  &  &  &  &  \\
+\midrule
+\multirow[t]{2}{*}{MiniLM-L6 (main)} & 0.100000 & 12 & 40 & 7 & 40 & 96 & 3 of 100 & 3.0 & 10.0 \\
+ & 0.050000 & 12 & 41 & 8 & 40 & 99 & 0 of 100 & 0.0 & 5.0 \\
+\cline{1-10}
+\multirow[t]{2}{*}{bge-base-v1.5} & 0.100000 & 12 & 40 & 8 & 40 & 96 & 4 of 100 & 4.0 & 10.0 \\
+ & 0.050000 & 12 & 41 & 10 & 40 & 99 & 1 of 100 & 1.0 & 5.0 \\
+\cline{1-10}
+\bottomrule
+\end{tabular}
+\end{table}

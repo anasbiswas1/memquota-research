@@ -1,0 +1,4 @@
+Calibration users,Draws,C_T min,C_T max,k_T min,k_T max,"Test users beyond a reserve, mean (%)",worst draw (%)
+30,20,38,41,6,9,2.5,12.0
+50,20,38,41,7,8,2.9,9.0
+100,1,40,40,7,7,3.0,3.0

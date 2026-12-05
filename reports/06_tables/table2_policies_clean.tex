@@ -1,0 +1,30 @@
+\begin{table}[t]
+\centering
+\caption{Policies at equal capacity and window, clean histories of the test users.}
+\label{tab:policies}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+ & Rules (\%) & U1 (\%) & U2 (\%) & Context (chars) \\
+\midrule
+Unbounded & 95.3 & 0.0 & 100.0 & 569.0 \\
+FIFO & 95.3 & 0.0 & 100.0 & 569.0 \\
+LRU & 95.3 & 0.0 & 100.0 & 569.0 \\
+TTL (age) & 57.0 & 0.0 & 100.0 & 553.0 \\
+TTL (idle) & 70.0 & 0.0 & 100.0 & 559.0 \\
+Importance & 95.3 & 0.0 & 100.0 & 569.0 \\
+Rate limit & 95.7 & 0.0 & 100.0 & 569.0 \\
+Fixed split 25\% & 98.8 & 68.0 & 100.0 & 603.0 \\
+Fixed split 50\% & 98.8 & 68.0 & 100.0 & 603.0 \\
+Fixed split (tuned) & 90.4 & 25.0 & 100.0 & 574.0 \\
+Empirical maxima & 100.0 & 100.0 & 100.0 & 681.0 \\
+Pinned rules & 99.9 & 0.0 & 100.0 & 1391.0 \\
+Pinned trusted & 99.9 & 100.0 & 100.0 & 2238.0 \\
+Oracle & 100.0 & 100.0 & 100.0 & 571.0 \\
+MemQuota, store only & 95.3 & 0.0 & 100.0 & 569.0 \\
+MemQuota, retrieve only & 99.9 & 99.0 & 100.0 & 649.0 \\
+MemQuota (alpha 0.05) & 100.0 & 100.0 & 100.0 & 668.0 \\
+MemQuota & 99.7 & 99.0 & 100.0 & 648.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
