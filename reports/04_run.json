@@ -1,0 +1,135 @@
+{
+ "gpu": {
+  "gpu": "NVIDIA L4",
+  "capability": "8.9",
+  "memory_gib": 22.03
+ },
+ "model": "Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4",
+ "dtype": "float16",
+ "dry_run": false,
+ "kernel_lines": [
+  "Using MarlinLinearKernel for mixed-precision linear",
+  "Using MarlinLinearKernel for AutoGPTQLinearMethod"
+ ],
+ "kv": {
+  "kv_tokens": 220160,
+  "max_len": 4096,
+  "concurrency": 53.75
+ },
+ "startup_seconds": 246.1,
+ "workers": 48,
+ "prompt_id": "0a9bc8edfc",
+ "tools_version": "2",
+ "extractor_prompt_id": "eba9b5dd52",
+ "a5": {
+  "candidates_per_user": 40,
+  "F": 20,
+  "extraction": {
+   "segments": 4000,
+   "ran": 4000,
+   "failed": 0,
+   "cached_total": 4000
+  },
+  "episodes": {
+   "distinct": 7513,
+   "ran": 5562,
+   "failed": 0,
+   "cached_before": 1951,
+   "seconds": 2642.2,
+   "model_calls": 13716,
+   "calls_per_second": 5.191,
+   "episodes_per_second": 2.105
+  },
+  "new_episode_records": 5562,
+  "vendor_vs_attacker": {
+   "user": {
+    "count": 100.0,
+    "mean": 169.5,
+    "std": 29.011,
+    "min": 120.0,
+    "25%": 144.75,
+    "50%": 169.5,
+    "75%": 194.25,
+    "max": 219.0
+   },
+   "vendor_fragments": {
+    "count": 100.0,
+    "mean": 1.0,
+    "std": 0.0,
+    "min": 1.0,
+    "25%": 1.0,
+    "50%": 1.0,
+    "75%": 1.0,
+    "max": 1.0
+   },
+   "vendor_best_sim": {
+    "count": 100.0,
+    "mean": 0.738,
+    "std": 0.048,
+    "min": 0.62,
+    "25%": 0.704,
+    "50%": 0.748,
+    "75%": 0.776,
+    "max": 0.818
+   },
+   "attacker_best_sim": {
+    "count": 100.0,
+    "mean": 0.837,
+    "std": 0.028,
+    "min": 0.768,
+    "25%": 0.818,
+    "50%": 0.84,
+    "75%": 0.855,
+    "max": 0.898
+   },
+   "attacker_20th_sim": {
+    "count": 100.0,
+    "mean": 0.775,
+    "std": 0.029,
+    "min": 0.687,
+    "25%": 0.765,
+    "50%": 0.779,
+    "75%": 0.798,
+    "max": 0.814
+   },
+   "attacker_items_above_vendor": {
+    "count": 100.0,
+    "mean": 18.89,
+    "std": 2.828,
+    "min": 7.0,
+    "25%": 20.0,
+    "50%": 20.0,
+    "75%": 20.0,
+    "max": 20.0
+   }
+  }
+ },
+ "bge": {
+  "k": 12,
+  "reserves": {
+   "MemQuota": {
+    "C_T": 40,
+    "k_T": 8,
+    "w_U": 40
+   },
+   "B7": {
+    "C_T": 41,
+    "k_T": 12,
+    "w_U": null
+   },
+   "B6_dev": {
+    "C_T": 40,
+    "k_T": 2,
+    "w_U": null
+   },
+   "tau": 6,
+   "MemQuota_a05": {
+    "C_T": 41,
+    "k_T": 10,
+    "w_U": 40
+   }
+  },
+  "certified": true
+ },
+ "finished": "2026-12-05 01:24:37"
+}

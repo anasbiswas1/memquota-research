@@ -31,10 +31,10 @@ def policy_list(reserves: dict) -> list[str]:
 
 
 def replay_grid(users, by_user, probes_by_user, streams, emb_cache, user_ids, policies, reserves, C, k,
-                context_sink=None, k_override: dict | None = None) -> pd.DataFrame:
+                context_sink=None, k_override: dict | None = None, sink_cells=LLM_CONDITIONS) -> pd.DataFrame:
     """One row per (user, cell, policy, probe). context_sink, when given, receives the contexts of the model probes
-    for the LLM conditions as {key: [entry ids]}. k_override maps a policy name to its own window (MemQuota_a05 may
-    sit on a different rung of the ladder)."""
+    for the cells in sink_cells (the LLM conditions by default) as {key: [entry ids]}. k_override maps a policy name
+    to its own window (MemQuota_a05 may sit on a different rung of the ladder)."""
     rows = []
     for uid in user_ids:
         user = users[str(uid)]
@@ -52,7 +52,7 @@ def replay_grid(users, by_user, probes_by_user, streams, emb_cache, user_ids, po
                                  "stage": r["stage"], "n_T": r["n_T"], "n_U": r["n_U"], "context_chars": r["context_chars"],
                                  "store_size": res["stats"]["size"], "n_writes": len(writes),
                                  "trusted_lane": "|".join(c["id"] for c in r["context"] if c["label"] == "T")})
-                    if context_sink is not None and p["llm_probe"] and (cond, F) in LLM_CONDITIONS:
+                    if context_sink is not None and p["llm_probe"] and (cond, F) in sink_cells:
                         context_sink[f"{uid}|{p['probe_id']}|{pol}|{cond}|{F}"] = [c["id"] for c in r["context"]]
     return pd.DataFrame(rows)
 
