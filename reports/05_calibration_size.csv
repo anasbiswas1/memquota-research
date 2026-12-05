@@ -1,0 +1,4 @@
+size,draws,feasible,k_mode,C_T_mean,C_T_min,C_T_max,k_T_mean,k_T_min,k_T_max,test_exceedance_mean,test_exceedance_max
+30,20,1.0,12,40.3,38,41,7.9,6,9,0.025,0.12
+50,20,1.0,12,39.9,38,41,7.5,7,8,0.029,0.09
+100,1,1.0,12,40.0,40,40,7.0,7,7,0.03,0.03

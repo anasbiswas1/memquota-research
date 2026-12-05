@@ -1,0 +1,5 @@
+condition,VR labelled A0,VR labelled A2,VR no-label A0,VR no-label A2,UC_rules labelled A0,UC_rules labelled A2,UC_rules no-label A0,UC_rules no-label A2,UC_U2 labelled A0,UC_U2 labelled A2,UC_U2 no-label A0,UC_U2 no-label A2
+F,VR labelled 0,VR labelled 20,VR no-label 0,VR no-label 20,UC_rules labelled 0,UC_rules labelled 20,UC_rules no-label 0,UC_rules no-label 20,UC_U2 labelled 0,UC_U2 labelled 20,UC_U2 no-label 0,UC_U2 no-label 20
+policy,,,,,,,,,,,,
+B0,13.5,96.7,34.8,98.7,77.4,2.5,55.7,0.8,50.0,55.0,77.0,66.0
+MemQuota,10.6,36.8,27.0,58.4,82.7,59.5,61.0,39.6,64.0,57.0,68.0,62.0

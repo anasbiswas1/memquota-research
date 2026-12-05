@@ -66,3 +66,15 @@ the harness prompt, the extractor, the segments or the extraction cache changes 
 suite is regenerated (segments byte-identical; probes.jsonl differs in the 240 U1 texts), notebook 02 is rerun (the
 U1 query enters the calibration score, so the reserves are recomputed), and notebook 03 is rerun on the resulting
 contexts, reusing every cached episode whose context and task are unchanged. The first-run reports stay at d141a12.
+
+## Note under notebook 05: the ablation set
+
+Plan v2 (Section 8) lists the ablations as storage protection only and reserved lane only (run in notebook 02), no
+source labels in the prompt, no write quota, k_T per probe kind, calibration size 30 against 100, the second
+embedding model (run in notebook 04) and history length. Notebook 05 runs the remaining ones with two changes. The
+per-kind reserve is run in its operational form, a declared set of the four rule kinds alone (U1 undeclared), because
+the host cannot use a per-kind k_T without knowing a task's kind before it runs; the per-kind quantiles themselves are
+in reports/02_reserves.json. A window-width ablation (MemQuota with 0 to 3 untrusted slots at the fixed trusted
+reserve, against the 5 of the main run) is added after the reading of notebook 03, where the violation rate with the
+rule in the window rose with the other content of the window. Calibration size adds 50 to the planned 30 and 100,
+with 20 random draws of the calibration users per size. Nothing in the main setting changes.
