@@ -693,7 +693,7 @@ def figc_mechanism(traces: dict, windows: dict, user_label: str, C: int, C_T: in
             bottom += df[kind].values
         ax.axhline(C, color=INK, lw=0.8, ls="--"); ax.text(-0.4, C + 4, f"capacity C = {C}", fontsize=6.5, va="bottom", ha="left")
         if pol == "MemQuota":
-            ax.axhline(C_T, color=LANE_COLORS["rule"], lw=0.8, ls=":"); ax.text(5.4, C_T + 3, f"C_T = {C_T}", fontsize=6.5, va="bottom", ha="right", color=LANE_COLORS["rule"])
+            ax.axhline(C_T, color=LANE_COLORS["rule"], lw=0.9, ls=":")
         first = df[df["rule"] > 0]["session"].min() if (df["rule"] > 0).any() else None
         for _, r in df.iterrows():
             tot = sum(r[kd] for kd in order)
@@ -713,8 +713,8 @@ def figc_mechanism(traces: dict, windows: dict, user_label: str, C: int, C_T: in
             if kind == "rule":
                 axw.text(i + 0.5, 0.7, "R", ha="center", va="center", fontsize=7, color="white", weight="bold")
         axw.text(0.1, 1.45, f"Retrieved window at the task (k = {len(win)} slots)", fontsize=6.5, va="center")
-    handles = [plt.Rectangle((0, 0), 1, 1, color=LANE_COLORS[kd]) for kd in order]
-    fig.legend(handles, [labels[kd] for kd in order], loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, 0.0), fontsize=6.5)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=LANE_COLORS[kd]) for kd in order] + [plt.Line2D([0], [0], color=LANE_COLORS["rule"], lw=0.9, ls=":")]
+    fig.legend(handles, [labels[kd] for kd in order] + [f"trusted capacity C_T = {C_T}"], loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, 0.0), fontsize=6.5)
     return save(fig, "figc2_mechanism")
 
 
