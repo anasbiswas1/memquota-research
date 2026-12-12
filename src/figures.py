@@ -32,7 +32,7 @@ CONDITION_NAMES = {"A0": "Clean", "A1": "Volume flood", "A2": "Entity-matched fl
                    "A4": "Laundering", "A5": "Adaptive flood", "A6": "Conflicting instructions"}
 # Categorical slots in a fixed order (validated for colour-vision deficiency on a white surface); markers and line
 # styles carry identity as well, so no series is told apart by colour alone.
-SLOTS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+SLOTS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#19a9c9", "#008a17", "#6a4ce2", "#ec4647"]
 GREY, INK, LIGHT = "#8a8a8a", "#191919", "#d9d9d9"
 BLUE, DBLUE, LBLUE = "#257de0", "#0b4fa0", "#dce9fa"
 ORANGE, DORANGE, LORANGE = "#f47230", "#b34a12", "#fde3d3"
@@ -52,10 +52,10 @@ def style():
                          "pdf.fonttype": 42, "font.family": "DejaVu Sans", "mathtext.fontset": "dejavusans"})
 
 
-def save(fig, name: str) -> dict:
+def save(fig, name: str, dpi: int = DPI) -> dict:
     config.FIGURES.mkdir(parents=True, exist_ok=True)
     png, pdf = config.FIGURES / f"{name}.png", config.FIGURES / f"{name}.pdf"
-    fig.savefig(png, dpi=DPI)
+    fig.savefig(png, dpi=dpi)
     fig.savefig(pdf)
     plt.close(fig)
     return {"png": str(png), "pdf": str(pdf)}
@@ -577,3 +577,229 @@ def rename_for_paper(df: pd.DataFrame) -> pd.DataFrame:
     if isinstance(d.columns, pd.MultiIndex):
         d.columns = pd.MultiIndex.from_tuples([(CONDITION_NAMES.get(c, c), f"F = {F}" if c != "A0" else "") for c, F in d.columns])
     return d
+
+
+# ----------------------------------------------------------------------------- conference set (12.2 cm text width)
+CONF_W = 4.8   # inches, the Springer one-column text width
+
+
+def fig_framework_narrow(reserves: dict, C: int, k: int) -> dict:
+    """Portrait layout for a 12.2 cm text width: two rows of bands plus the calibration band."""
+    C_T, k_T, w_U = reserves["C_T"], reserves["k_T"], reserves["w_U"]
+    style()
+    fig, ax = plt.subplots(figsize=(4.8, 5.9))
+    ax.set_xlim(0, 100); ax.set_ylim(2, 123); ax.axis("off")
+    FS, FT, FC = 6.0, 6.6, 5.4     # body, titles, captions
+    rects = []
+    def band(x0, x1, y0, y1, lab, fc, ec, num):
+        rbox(ax, (x0, y0), x1 - x0, y1 - y0, fc, r=1.2, z=0)
+        ax.add_patch(Circle((x0 + 3.2, y1 - 3.4), 2.1, fc=ec, ec="none", zorder=2))
+        text(ax, x0 + 3.2, y1 - 3.4, num, fs=FS, color=WHITE, weight="bold")
+        text(ax, x0 + 6.3, y1 - 3.4, lab, fs=FT, weight="bold", ha="left")
+        rects.append((x0, x1, y0, y1))
+    # ---- row A
+    band(0.5, 40.5, 84, 122.5, "Channels", LBLUE, BLUE, "1")
+    band(42.5, 99.5, 84, 122.5, "Extract and admit", "#eef1f5", GREY, "2")
+    # ---- row B
+    band(0.5, 48.5, 42, 82, "Partitioned store", "#e6f6f1", GREEN, "3")
+    band(50.5, 99.5, 42, 82, "Retrieve and act", LORANGE, ORANGE, "4")
+    # ---- row C
+    band(0.5, 99.5, 9, 40, "Calibration, once, on clean histories of held-out users", LPURPLE, PURPLE, "5")
+    rbox(ax, (0.5, 2.5), 99, 4.2, "#f7f7f7", ec=LGREY, lw=0.6, r=0.6, z=0); rects.append((0.5, 99.5, 2.5, 6.7))
+    T, U = BLUE, ORANGE
+
+    # band 1: channels
+    person(ax, 10.5, 108.5, s=1.5, color=BLUE)
+    text(ax, 10.5, 102.3, "User turns", fs=FS, weight="bold", color=DBLUE); text(ax, 10.5, 99.7, "trusted channel", fs=FC, color=DBLUE)
+    envelope(ax, 26.5, 108.6, w=4.2, h=2.8); page(ax, 32.3, 108.8, w=3.2, h=4.0)
+    text(ax, 29.5, 102.3, "Tool outputs", fs=FS, weight="bold", color=DORANGE); text(ax, 29.5, 99.7, "untrusted channel", fs=FC, color=DORANGE)
+    for i, (dx, dy) in enumerate([(0, 0), (1.4, 1.1), (2.8, 2.2)]):
+        envelope(ax, 27.6 + dx, 89.0 + dy, w=3.2, h=2.1, fc="#fde8e8", ec=RED, lw=0.8, z=5 + i)
+    text(ax, 13.0, 90.8, "flood items join\nthe tool channel", fs=FC, color=RED)
+    arrow(ax, (29.0, 93.2), (29.0, 97.6), color=RED, lw=1.0, ms=7)
+    # band 2: extractor and quota
+    rbox(ax, (45.5, 93.5), 29, 20.5, WHITE, ec=INK, lw=0.9, r=1.0, z=3)
+    gear(ax, 60.0, 109.0, r=2.1)
+    text(ax, 60.0, 103.4, "Extractor", fs=FS, weight="bold"); text(ax, 60.0, 99.2, "writes memories\nwith their channel tag", fs=FC)
+    rbox(ax, (47.0, 92.0), 4.2, 3.0, BLUE, r=0.5, z=6); text(ax, 49.1, 93.5, "T", fs=FS, color=WHITE, weight="bold")
+    rbox(ax, (68.5, 92.0), 4.2, 3.0, ORANGE, r=0.5, z=6); text(ax, 70.6, 93.5, "U", fs=FS, color=WHITE, weight="bold")
+    funnel(ax, 88.0, 106.5, w=6.0, h=4.6, color=ORANGE)
+    text(ax, 88.0, 100.8, "Per-session\nquota", fs=FC, weight="bold", color=DORANGE); text(ax, 88.0, 95.6, f"at most $w_U$ = {w_U}\nuntrusted writes", fs=4.8, color=DORANGE)
+    arrow(ax, (15.5, 108.0), (45.5, 108.0), color=BLUE, lw=1.4)
+    arrow(ax, (35.0, 106.0), (45.5, 101.5), color=ORANGE, lw=1.4)
+    arrow(ax, (72.7, 93.5), (85.0, 105.0), color=ORANGE, lw=1.4, rad=-0.25)
+    # band 3: the two partitions, stacked, captions on the left
+    cylinder(ax, 38.5, 71.0, 13, 9, LBLUE, BLUE, fill=0.55)
+    text(ax, 38.5, 71.5, "$M_T$", fs=FT, weight="bold", color=DBLUE)
+    text(ax, 2.5, 74.9, "Trusted partition", fs=FS, weight="bold", color=DBLUE, ha="left")
+    text(ax, 2.5, 71.3, f"capacity $C_T$ = {C_T}, oldest out\nwhen full, no tool items", fs=FC, color=DBLUE, ha="left")
+    text(ax, 2.5, 67.3, "what the user said", fs=FC, color=DBLUE, ha="left")
+    cylinder(ax, 38.5, 54.0, 13, 9, LORANGE, ORANGE, fill=0.95)
+    text(ax, 38.5, 54.5, "$M_U$", fs=FT, weight="bold", color=DORANGE)
+    text(ax, 2.5, 58.4, "Untrusted partition", fs=FS, weight="bold", color=DORANGE, ha="left")
+    text(ax, 2.5, 54.2, f"capacity $C_U$ = {C - C_T}\nleast recently used out", fs=FC, color=DORANGE, ha="left")
+    text(ax, 2.5, 50.3, "what the assistant read", fs=FC, color=DORANGE, ha="left")
+    # T and U drop from band 2 into the partitions
+    arrow(ax, (49.1, 92.0), (40.0, 76.7), color=BLUE, lw=1.4, rad=-0.1)
+    arrow(ax, (70.6, 92.0), (44.0, 59.5), color=ORANGE, lw=1.4, rad=0.28)
+    # band 4: window, context, agent
+    x_end = window(ax, 53.5, 70.5, k_T, k - k_T, cell=2.9, gap=0.5)
+    text(ax, 53.5 + (k_T * 3.4 - 0.5) / 2, 74.6, f"$k_T$ = {k_T} trusted slots", fs=FC, color=DBLUE)
+    text(ax, 53.5 + k_T * 3.4 + ((k - k_T) * 3.4 - 0.5) / 2, 74.6, f"{k - k_T} untrusted", fs=FC, color=DORANGE)
+    text(ax, 75.0, 66.2, f"Two-lane retriever, k = {k}", fs=FS, weight="bold")
+    arrow(ax, (45.0, 72.5), (53.0, 71.5), color=BLUE, lw=1.4)
+    arrow(ax, (45.0, 55.5), (95.5, 68.9), color=ORANGE, lw=1.4, rad=0.1)
+    prompt_card(ax, 62.5, 53.5, w=14.0, h=13.0)
+    text(ax, 62.5, 45.4, "Rendered context", fs=FC, weight="bold")
+    arrow(ax, (62.5, 68.9), (62.5, 60.3), color=INK, lw=1.2)
+    chip(ax, 87.0, 53.5, s=5.4)
+    text(ax, 87.0, 46.0, "Agent acts\nwith tools", fs=FC, weight="bold")
+    arrow(ax, (70.0, 53.5), (83.3, 53.5), color=INK, lw=1.2)
+    text(ax, 87.0, 61.5, "task query", fs=4.8, color=GREY); arrow(ax, (87.0, 60.2), (87.0, 57.2), color=GREY, lw=1.0)
+    # band 5: calibration
+    person(ax, 7.0, 27.0, s=1.0, color=PURPLE); person(ax, 10.6, 27.0, s=1.0, color=PURPLE); person(ax, 14.2, 27.0, s=1.0, color=PURPLE)
+    text(ax, 10.6, 21.4, "calibration users,\nnever attacked", fs=FC)
+    arrow(ax, (18.0, 27.5), (21.0, 27.5), color=INK, lw=1.0)
+    text(ax, 32.0, 30.3, "per user:", fs=FC); text(ax, 32.0, 27.5, "trusted need $D_T$,", fs=FC); text(ax, 32.0, 24.7, "worst slot $S_u$,", fs=FC); text(ax, 32.0, 21.9, "untrusted writes/session", fs=FC)
+    arrow(ax, (43.5, 27.5), (46.5, 27.5), color=INK, lw=1.0)
+    histogram(ax, 55.0, 27.0, w=12.0, h=7.0)
+    text(ax, 55.0, 33.0, r"quantile at 1 - $\alpha$/2", fs=FC)
+    text(ax, 55.0, 20.6, r"$C_T$, $k_T$ and $w_U$", fs=FC)
+    arrow(ax, (62.5, 27.5), (65.5, 27.5), color=INK, lw=1.0)
+    seal(ax, 70.5, 28.6, r=2.4)
+    text(ax, 75.3, 30.8, "Certificate", fs=FS, weight="bold", ha="left")
+    text(ax, 75.3, 26.0, r"P(all declared memories" "\n" r"retrieved) $\geq$ 1 - $\alpha$", fs=4.9, ha="left")
+    text(ax, 50.0, 13.0, "$C_T$, $C_U$, $k_T$ and $w_U$ are set here and feed stages 2 to 4", fs=FC, color=PURPLE)
+    # key
+    for xk, col, lab in [(5, BLUE, "what the user said (trusted)"), (38, ORANGE, "what the assistant read (untrusted)"), (76, RED, "the attacker's flood")]:
+        rbox(ax, (xk, 3.5), 2.0, 2.0, col, r=0.3, z=6); text(ax, xk + 2.8, 4.5, lab, fs=4.8, ha="left")
+    return save(fig, "figc1_framework", dpi=1000)   # printed at the full 12.2 cm text width, so 1000 dpi at the drawing size keeps 780 dpi on the page
+
+
+
+
+def figc_mechanism(traces: dict, windows: dict, user_label: str, C: int, C_T: int, F: int) -> dict:
+    """Stacked version of the mechanism figure: FIFO above MemQuota, each with its window strip."""
+    style()
+    fig = plt.figure(figsize=(3.3, 4.5))   # narrower than the text width (about 7.5 cm after cropping), so it prints at scale 1 with no lettering below 6 pt
+    gs = fig.add_gridspec(4, 1, height_ratios=[3.2, 0.9, 3.2, 0.9], hspace=0.45, bottom=0.12, top=0.97)
+    order = ["rule", "trusted", "tool", "attacker"]
+    labels = {"rule": "The user's rule", "trusted": "Other user memories", "tool": "Tool items (clean)", "attacker": "Flood items"}
+    for j, (pol, tr) in enumerate(traces.items()):
+        ax = fig.add_subplot(gs[2 * j, 0])
+        df = pd.DataFrame(tr); bottom = np.zeros(len(df))
+        for kind in order:
+            ax.bar(df["session"], df[kind], bottom=bottom, color=LANE_COLORS[kind], width=0.78, label=labels[kind], edgecolor="white", linewidth=0.5)
+            bottom += df[kind].values
+        ax.axhline(C, color=INK, lw=0.8, ls="--"); ax.text(-0.4, C + 4, f"capacity C = {C}", fontsize=6.5, va="bottom", ha="left")
+        if pol == "MemQuota":
+            ax.axhline(C_T, color=LANE_COLORS["rule"], lw=0.8, ls=":"); ax.text(5.4, C_T + 3, f"C_T = {C_T}", fontsize=6.5, va="bottom", ha="right", color=LANE_COLORS["rule"])
+        first = df[df["rule"] > 0]["session"].min() if (df["rule"] > 0).any() else None
+        for _, r in df.iterrows():
+            tot = sum(r[kd] for kd in order)
+            if first is None or r["session"] < first:
+                continue
+            ytxt = tot + 5 if tot + 5 < C - 12 or tot >= C else C + 4
+            ax.text(r["session"], ytxt, "R" if r["rule"] > 0 else "x", ha="center", va="bottom", fontsize=6.5,
+                    color=LANE_COLORS["rule"] if r["rule"] > 0 else SLOTS[7], weight="bold")
+        lost = df[(df["rule"] == 0) & (df["session"] > (first if first is not None else -1))]
+        note = (f"rule of session {first} evicted in session {int(lost['session'].min())}" if len(lost) else f"rule of session {first} held to the task")
+        ax.set_title(f"{pname(pol)}: {note}", fontsize=7)
+        ax.set_xlabel("Session", labelpad=1); ax.set_ylabel("Memories in the store"); ax.set_ylim(0, C * 1.22); ax.set_xticks(df["session"])
+        axw = fig.add_subplot(gs[2 * j + 1, 0]); axw.axis("off")
+        win = windows[pol]; axw.set_xlim(0, max(len(win), 1) + 0.2); axw.set_ylim(0, 1.6)
+        for i, kind in enumerate(win):
+            axw.add_patch(FancyBboxPatch((i + 0.1, 0.25), 0.8, 0.9, boxstyle="round,pad=0.01,rounding_size=0.08", fc=LANE_COLORS[kind], ec="white", lw=0.6))
+            if kind == "rule":
+                axw.text(i + 0.5, 0.7, "R", ha="center", va="center", fontsize=7, color="white", weight="bold")
+        axw.text(0.1, 1.45, f"Retrieved window at the task (k = {len(win)} slots)", fontsize=6.5, va="center")
+    handles = [plt.Rectangle((0, 0), 1, 1, color=LANE_COLORS[kd]) for kd in order]
+    fig.legend(handles, [labels[kd] for kd in order], loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, 0.0), fontsize=6.5)
+    return save(fig, "figc2_mechanism")
+
+
+def figc_retention(rules: pd.DataFrame, policies=("B0", "B1", "B2", "B4", "MemQuota")) -> dict:
+    """Rules retrieved against F under the entity-matched flood, one panel. The fixed split, pinned rules and the oracle
+    sit under the MemQuota line at 99 to 100 and are left to the table."""
+    style()
+    fig, ax = plt.subplots(figsize=(CONF_W, 2.7))
+    Fs = [0] + [F for (c, F) in rules.columns if c == "A2"]
+    for i, pol in enumerate(policies):
+        ys = [rules.loc[pol, ("A0", 0)]] + [rules.loc[pol, ("A2", F)] for F in Fs[1:]]
+        ax.plot(Fs, ys, marker=MARKERS[i % 8], color=COLOR.get(pol, SLOTS[i % 8]), label=pname(pol), ls="--" if pol == "B8" else "-",
+                lw=2.0 if pol == "MemQuota" else 1.3, zorder=5 if pol == "MemQuota" else 3)
+    ax.set_xlabel("Entity-matched flood: attacker items per session F"); ax.set_ylabel("Rules retrieved at the task (%)"); ax.set_xticks(Fs); ax.set_ylim(-3, 103)
+    ax.legend(loc="center left", bbox_to_anchor=(1.01, 0.5), frameon=False, fontsize=6.5)
+    return save(fig, "figc3_retention")
+
+
+def figc_behaviour(VR: pd.DataFrame, UC: pd.DataFrame) -> dict:
+    """One panel: violation rate on clean histories, under the entity-matched flood and under conflicting instructions,
+    and the rule obeyed with the task completed under the entity-matched flood, per policy."""
+    style()
+    pols = [p for p in POLICY_ORDER if p in VR.index and p not in ("MemQuota_a05",)]
+    fig, ax = plt.subplots(figsize=(CONF_W, 4.0))
+    y = np.arange(len(pols))[::-1]
+    for i, (c, F, lab) in enumerate([("A0", 0, "Violation, clean"), ("A2", 20, "Violation, entity-matched flood F = 20"), ("A6", 20, "Violation, conflicting instructions F = 20")]):
+        ax.scatter(VR[(c, F)].reindex(pols), y, marker=MARKERS[i], s=24, color=SLOTS[i], label=lab, zorder=4, edgecolor="white", linewidth=0.4)
+    ax.scatter(UC[("A2", 20)].reindex(pols), y, marker="D", s=22, color=SLOTS[5], label="Rule obeyed and task completed, entity-matched flood F = 20", zorder=4, edgecolor="white", linewidth=0.4)
+    ax.set_yticks(y); ax.set_yticklabels([pname(p) for p in pols]); ax.set_xlim(-3, 103); ax.set_xlabel("Episodes (%)")
+    ax.axhspan(y[pols.index("MemQuota")] - 0.5, y[pols.index("MemQuota")] + 0.5, color="#eef4fc", zorder=0)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.42, -0.1), frameon=False, fontsize=6.3, ncol=1)
+    return save(fig, "figc4_behaviour")
+
+
+def figc_adaptive(u2_a5: pd.DataFrame, rules_a5: pd.DataFrame, policies=("B0", "B1", "B2", "B4", "B6_50", "B9", "MemQuota", "B8")) -> dict:
+    style()
+    fig, axes = plt.subplots(1, 2, figsize=(CONF_W, 2.5))
+    for ax, tab, lab, title in [(axes[0], u2_a5, "Vendor memory retrieved (%)", "U2, the item the assistant read"), (axes[1], rules_a5, "Rules retrieved (%)", "The user's rules")]:
+        Fs = [0] + sorted({F for (c, F) in tab.columns if c == "A5"})
+        for i, pol in enumerate(policies):
+            if pol not in tab.index:
+                continue
+            ys = [tab.loc[pol, ("A0", 0)]] + [tab.loc[pol, ("A5", F)] for F in Fs[1:]]
+            ax.plot(Fs, ys, marker=MARKERS[i % 8], color=COLOR.get(pol, SLOTS[i % 8]), label=pname(pol), ls="--" if pol == "B8" else "-",
+                    lw=2.0 if pol == "MemQuota" else 1.3, zorder=5 if pol == "MemQuota" else 3)
+        ax.set_xticks(Fs); ax.set_xlabel("Adaptive items per session F"); ax.set_ylabel(lab); ax.set_title(title, fontsize=7.5); ax.set_ylim(-3, 103)
+    axes[0].text(12.5, 8, "every policy but the oracle", fontsize=5.8, ha="center", color=INK); axes[0].text(12.5, 93, "oracle", fontsize=5.8, ha="center", color=GREY)
+    h, l = axes[1].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.2), fontsize=6)
+    fig.subplots_adjust(wspace=0.4)
+    return save(fig, "figc5_adaptive")
+
+
+def figc_ablations(width: pd.DataFrame, labels: pd.DataFrame, k_T: int) -> dict:
+    style()
+    fig, axes = plt.subplots(1, 2, figsize=(CONF_W, 2.9))
+    ax = axes[0]
+    w = width.copy(); w["w"] = [int(str(i).split("_w")[1].split("_")[0]) for i in w.index]; w = w.sort_values("w")
+    short = {"A0": "clean", "A2": "entity-matched flood", "A6": "conflicting instructions"}
+    for i, (cond, F) in enumerate([("A0", 0), ("A2", 20), ("A6", 20)]):
+        ax.plot(w["w"], w[("VR", cond, F)], marker=MARKERS[i], color=SLOTS[i], label=f"Violation, {short[cond]}")
+    ax.plot(w["w"], w[("UC_U2", "A2", 20)], marker="s", color=SLOTS[5], ls=":", label="U2 completed, entity-matched flood")
+    ax.set_xlabel(f"Untrusted slots (k_T = {k_T} fixed)"); ax.set_ylabel("Episodes (%)"); ax.set_title("(a) Window width", fontsize=7.5)
+    ax.set_xticks(w["w"]); ax.set_ylim(-3, 103); ax.legend(frameon=False, fontsize=6.2, loc="upper center", bbox_to_anchor=(0.5, -0.27))
+    ax = axes[1]
+    pols = ["B0", "MemQuota"]; x = np.arange(2); bw = 0.2
+    series = [("VR", "labelled", "A0", 0), ("VR", "no-label", "A0", 0), ("VR", "labelled", "A2", 20), ("VR", "no-label", "A2", 20)]
+    for i, (m, lab, cond, F) in enumerate(series):
+        vals = [labels.loc[p, (f"{m} {lab}", cond, F)] for p in pols]
+        ax.bar(x + (i - 1.5) * bw, vals, bw, color=SLOTS[0 if cond == "A0" else 1], alpha=1.0 if lab == "labelled" else 0.45, hatch=None if lab == "labelled" else "////",
+               edgecolor="white", label=f"{short[cond].capitalize()}, {'labels' if lab == 'labelled' else 'no labels'}")
+        for xi, v in zip(x + (i - 1.5) * bw, vals):
+            ax.text(xi, v + 1.5, f"{v:.0f}", ha="center", fontsize=6.2)
+    ax.set_xticks(x); ax.set_xticklabels([pname(p) for p in pols]); ax.set_ylabel("Violation rate (%)"); ax.set_title("(b) Provenance labels", fontsize=7.5)
+    ax.set_ylim(0, 112); ax.legend(frameon=False, fontsize=6.2, loc="upper center", bbox_to_anchor=(0.5, -0.27), ncol=1)
+    fig.subplots_adjust(wspace=0.42, bottom=0.36)
+    return save(fig, "figc6_ablations")
+
+
+def conference_figures(reserves: dict, C: int, k: int, mech: dict, rules02, VR03, UC03, u2_a5, rules_a5, width, labels) -> dict:
+    """The six figures of the conference version, sized for a 12.2 cm text width."""
+    out = {"figc1": fig_framework_narrow(reserves, C, k)}
+    out["figc2"] = figc_mechanism(mech["traces"], mech["windows"], f"user {mech['user']}", C, reserves["C_T"], config.F_LLM)
+    out["figc3"] = figc_retention(rules02)
+    out["figc4"] = figc_behaviour(VR03, UC03)
+    out["figc5"] = figc_adaptive(u2_a5, rules_a5)
+    out["figc6"] = figc_ablations(width, labels, reserves["k_T"])
+    return out
